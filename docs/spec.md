@@ -2,7 +2,7 @@
 
 This spec turns `docs/intent.md` into requirements and a design that `docs/plan.md` can be built from. It follows the brand skill (`.claude/skills/brand/SKILL.md`) and `docs/TECH_STACK.md`. It doesn't repeat the intent's reasons; it says what the app does.
 
-Status: the concerns below are agreed. No mockup has been chosen yet.
+Status: the concerns below are agreed, and mockup C is chosen (section 5.6).
 
 ## Concerns
 
@@ -169,7 +169,7 @@ Designed for a 1440 × 900 window. Everything works from 1280 × 720, and down t
 
 ### 4.1 Layout and navigation
 
-- A sidebar on the left with the Accountable wordmark and links to Dashboard, Organizations, Contacts, Deals and Pipeline, each with an icon and its name. The current section is shown with a filled background, not a line on one edge.
+- A sidebar on the left with the Accountable wordmark and links to Dashboard, Organizations, Contacts, Deals and Pipeline, each with an icon and its name. The sidebar sits on the page background, with no panel behind it. The current section is a solid Midnight pill with white text and a Sea Green icon, not a line on one edge.
 - Each page has a header with its title and its main action, such as "Add deal".
 - Every page has its own address, so refresh, the back button and bookmarks work: `/`, `/organizations`, `/organizations/:id`, `/contacts`, `/contacts/:id`, `/deals`, `/deals/:id`, `/pipeline`. Anything else shows a "Page not found" page with a link to the dashboard.
 - Tables keep their search, sort, page and filter in the address, so a refresh shows the same rows.
@@ -197,16 +197,26 @@ The landing page, titled "Dashboard", with today's date. It shows:
 | Open pipeline | Total value of open deals, with how many there are and how many are late. "3 late" links to the Deals table showing late deals. |
 | Expected revenue | Total expected revenue of open deals. |
 | Revenue won by month (line chart) | Value won in each of the last 12 calendar months, this month included, by close date. |
-| Deals won and lost by month (bar chart) | Number won and number lost in each of the same 12 months, side by side. |
-| Pipeline by stage | For each open stage: number of deals, total value and expected revenue, as bars in the stage colours. |
-| Sales funnel | For New, Qualified, Proposal, Negotiation and Won: the number and total value of deals added in the last 12 months that reached at least that stage, with the share of value that got from one stage to the next. |
+| Deals won and lost by month (bar chart) | Number won and number lost in each of the same 12 months: won as bars above a centre line, lost as bars below it. |
+| Pipeline by stage | One bar split into the open stages, each part in its stage colour and sized by value. Below it, a key that gives each stage's total value, number of deals and expected revenue. |
+| Sales funnel | For New, Qualified, Proposal, Negotiation and Won: the number and total value of deals added in the last 12 months that reached at least that stage, with the share of value that got from one stage to the next. Its heading also shows the share of the value added that was won ("41% of the value added was won"). |
 | Follow-ups | Overdue and due-soon follow-ups (section 3.6). Each shows the description, the contact or deal it's on (as a link), and when it's due ("4 days overdue", "Today", "Tomorrow", "Thu, Dec 10"). Overdue ones are marked in Raspberry. Each has a Done checkbox. |
 | Recent activity | The 10 newest timeline entries across every record, not counting future ones, with the record each is on and how long ago ("2 hours ago"). |
 
 - Charts show exact figures on hover and on keyboard focus, and each has a short text summary for screen readers.
-- Pipeline by stage and the funnel may share one panel, if both sets of figures stay visible.
 - Marking a follow-up done, winning a deal or logging an activity shows on the dashboard straight away when you come back to it.
-- The mockups choose the arrangement. The figures above must all be there.
+- **Arrangement**, from mockup C. Columns refer to a 12-column grid.
+  - First row: the sales funnel (8 columns) beside the four figures, stacked as tiles (4 columns).
+  - Second row: revenue won by month (7 columns) and deals won and lost by month (5 columns).
+  - Third row: pipeline by stage, follow-ups and recent activity, 4 columns each.
+- **Funnel:** one row per stage. On the left, the stage name and number of deals. In the middle, a bar in the stage colour, centred so the rows form a funnel shape. On the right, the value and the share of the stage before.
+- **Figure tiles:**
+  - Revenue won this month: solid Sea Green with Midnight text.
+  - Deals won this month: a Sea Green tint.
+  - Open pipeline: solid Midnight with white text, and a Raspberry "3 late" pill.
+  - Expected revenue: white.
+
+  Each tile has its label on the left and its figure on the right.
 
 ### 4.4 Organizations
 
@@ -230,10 +240,10 @@ The landing page, titled "Dashboard", with today's date. It shows:
 
 ### 4.7 Pipeline
 
-- **Columns:** New, Qualified, Proposal, Negotiation, Won, Lost, left to right. Each column's header shows the stage name and colour, how many deals, total value and, for open columns, expected revenue.
+- **Columns:** New, Qualified, Proposal, Negotiation, Won, Lost, left to right. Each column's header is a solid block of its stage colour (the badge colours in section 5.5), showing the stage name, how many deals, total value and, for open columns, expected revenue. There's no background behind the rest of the column; the cards sit on the page.
 - **Board header:** total value, expected revenue and number of the open deals.
 - **Won and Lost columns** show deals closed in the last 90 days, and end with "See all won deals" or "See all lost deals", which opens the Deals table with that filter (concern 1).
-- **Cards:** deal name (up to two lines), organization, value, close date, and the Late badge if late. Clicking a card opens the deal's page. Cards are white, rounded and outline-free on a tinted column.
+- **Cards:** deal name (up to two lines), organization, value, close date, and the Late badge if late. Clicking a card opens the deal's page. Cards are white, rounded and outline-free, with no shadow.
 - **Dragging:** drag a card to any place in any column. It stays exactly where it's dropped, after a refresh too. Dropping in another column changes the stage, with all the rules in section 3. The card and every total update at once, and the change saves in the background. If saving fails, the card goes back and a message says so.
 - **Keyboard:** Tab to a card, Space to pick it up, arrow keys to move it within and between columns, Space to drop, Escape to cancel. Enter opens the deal. A short hint above the board says how.
 - **Adding:** each column has an "Add deal" button. The form opens with that stage, and the new card goes to the top of the column.
@@ -279,15 +289,15 @@ Every darker shade reaches 4.5:1 on white and on the page background. Also:
 
 ### 5.2 Surfaces and shapes
 
-- Page background `#F0F4F5`. Panels and cards white, rounded (12px for panels, 8px for cards and inputs), no outline, with at most a soft shadow.
-- Pipeline columns and the sidebar may use a tint of the page background, such as `#DDE5E7`, or Midnight with Sea Mist text. That's for the mockups to try.
+- Page background `#F0F4F5`. Panels and cards white, rounded, no outline and no shadow. Corner sizes: 20px for panels, 18px for figure tiles, 16px for pipeline column headings, 14px for pipeline cards, 10px for inputs.
+- The sidebar and the pipeline columns sit on the page background, with no panel behind them.
 - No border on one edge of any panel, card, row or menu item. No ruled line across the top of the page. Table rows are separated by spacing and a hover tint, not lines.
 - Flat colour. Gradients only where they add something, such as a light fill under the revenue line, and never on buttons or panels.
 - Colours are defined once as CSS variables, so dark mode can be added later.
 
 ### 5.3 Type
 
-- **Instrument Sans** for headings and body. Base size 14px for tables and forms, 15px for longer text. Page titles 24px semibold, panel titles 16px semibold.
+- **Instrument Sans** for headings and body. Base size 14px for tables and forms, 15px for longer text. Page titles 28px bold, panel titles 16px semibold, the funnel's title 20px.
 - **Instrument Serif** for at most one accent line per screen, such as a one-line summary on the dashboard.
 - **JetBrains Mono** for numbers: money, counts, percentages and dates in tables, tiles and charts, with figures lined up in columns. Large figures in the dashboard tiles use it at 28 to 32px.
 - Fonts are bundled with the app from npm (concern 8).
@@ -301,7 +311,7 @@ Every darker shade reaches 4.5:1 on white and on the page background. Also:
 
 ### 5.5 Components
 
-- **Buttons:** primary in Sea Green with Midnight text; secondary in a Midnight tint with Midnight text; destructive in dark Raspberry with white text. Icon buttons are 32px square with a label for screen readers and a tooltip.
+- **Buttons:** fully rounded pills, like the sidebar's current section. Primary in Sea Green with Midnight text; secondary in a Midnight tint with Midnight text; destructive in dark Raspberry with white text. Icon buttons are 32px square with a label for screen readers and a tooltip.
 - **Badges:** small rounded pills. Stage badges use the stage colour (dark shade and white text for New, Sea Mist and Midnight text for Lost). Status badges: Lead Cerulean, Qualified Marigold, Customer Sea Green.
 - **Focus ring:** 2px Cerulean outline, 2px away from the element, on everything you can tab to.
 - **Icons:** one outline icon set (Lucide), 16 or 20px.
@@ -309,13 +319,20 @@ Every darker shade reaches 4.5:1 on white and on the page background. Also:
 
 ### 5.6 Mockups
 
-`docs/mockups/` will hold three mockups of the dashboard and the pipeline, as HTML with sample-looking data, each with a screenshot at 1440 × 900. They should differ enough to be a real choice, for example:
+`docs/mockups/` holds three mockups of the dashboard and the pipeline, made at 1440 × 900. Each is an HTML file, with a screenshot of each screen beside it. They share the same sample figures (`shared.js`) and bundled fonts (`fonts/`).
 
-1. A Midnight sidebar, roomy white panels and large tile figures.
-2. A light sidebar and denser panels that fit more on the screen.
-3. Stronger use of the stage colours, with bold tiles and a funnel as the dashboard's centrepiece.
+- **A, Midnight** (`a-midnight.html`): a Midnight sidebar, roomy white panels and large figures.
+- **B, Compact** (`b-compact.html`): a white sidebar and denser panels, so the whole dashboard fits on one screen.
+- **C, Stage colours** (`c-stages.html`): the stage colours carry the design. A large funnel leads the dashboard, beside bold figure tiles, and the pipeline's column headings are solid stage colours.
 
-**Chosen mockup:** not chosen yet.
+**Chosen mockup: C, Stage colours.** The build follows `c-stages-dashboard.png` and `c-stages-pipeline.png`, as described in sections 4.1, 4.3, 4.7, 5.2 and 5.5.
+
+What C does that the others don't:
+
+- **Funnel first.** The funnel is the first thing on the dashboard, and the "41% of the value added was won" figure answers "how are sales going?" at a glance.
+- **The stage colours do the work.** The same colours run from the funnel to the pipeline's column headings, so each stage is recognisable everywhere.
+- **Bold figure tiles.** The tiles stand out without crowding the charts.
+- **Won and lost together.** With won deals above the line and lost deals below, it's easy to compare good months and bad months.
 
 ## 6. Keyboard and accessibility
 
