@@ -13,6 +13,8 @@ No code yet, so there's nothing to run.
 
 - **Design, chosen mockup:** C, Stage colours. `docs/spec.md` records the choice and what C brings in section 5.6, and sections 4.1, 4.3, 4.7, 5.2 and 5.5 now describe its layout, sidebar, pipeline headings, corners and buttons.
 
+- **Build, plan:** `docs/plan.md` written: the files that change, nine phases of work (skeleton, backend rules, sample data, frontend foundation, tables and forms, pipeline, timelines, dashboard, finishing), the risks with what we do about each, the gaps in the spec and what the plan decides for them, and the proof (pytest, Vitest and Playwright tests, a walkthrough by hand, and which tests prove each success criterion).
+
 ## Next
 
-- **Build:** write `docs/plan.md` with the files that change, the order of work, the risks and the proof.
+- **Build:** question `docs/plan.md`, then implement it phase by phase, starting with phase 0.
