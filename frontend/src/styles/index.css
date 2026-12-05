@@ -1,0 +1,160 @@
+@import 'tailwindcss';
+
+/* Every colour in the app is defined here once (spec 5.1), so dark mode can be added later. */
+@theme {
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  /* Surfaces and ink */
+  --color-page: #f0f4f5;
+  --color-panel: #ffffff;
+  --color-ink: #073b4c; /* Midnight */
+  --color-muted: #456c79; /* secondary labels, 5.2:1 on the page */
+  --color-mist: #cdd8db; /* Sea Mist: Lost badges, text on dark */
+  --color-well: #eef2f3; /* quiet fills inside panels */
+  --color-grid: #e6ebed; /* chart gridlines */
+  --color-edge: #9cb1b7; /* checkbox outlines, the chart's centre line */
+  --color-hover: #f3f6f7; /* table row hover */
+
+  /* Brand colours, as they are: fills with Midnight text */
+  --color-green: #06d6a0;
+  --color-marigold: #ffc145;
+  --color-coral: #f78c6b;
+  --color-cerulean: #118ab2;
+  --color-raspberry: #ef476f;
+
+  /* Darker shades: text, thin lines, and fills that carry white text */
+  --color-green-dark: #047e5e;
+  --color-marigold-dark: #8c6a26;
+  --color-coral-dark: #a35c47;
+  --color-cerulean-dark: #0f789b;
+  --color-raspberry-dark: #c63b5c;
+  --color-lost: #77939d; /* Lost in charts, 3:1 on white */
+
+  /* Soft tints: each colour mixed with 82% white, with Midnight text */
+  --color-green-tint: #d2f8ee;
+  --color-marigold-tint: #fff4de;
+  --color-coral-tint: #feeae4;
+  --color-cerulean-tint: #d4eaf1;
+  --color-raspberry-tint: #fcdee5;
+  --color-midnight-tint: #d2dcdf;
+  --color-midnight-soft: #e3e9eb; /* secondary buttons */
+  --color-green-wash: rgb(6 214 160 / 0.14); /* the fill under the revenue line */
+
+  /* Corners (spec 5.2) */
+  --radius-panel: 20px;
+  --radius-tile: 18px;
+  --radius-column: 16px;
+  --radius-card: 14px;
+  --radius-input: 10px;
+}
+
+@layer base {
+  html {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100vh;
+  }
+
+  /* The focus ring: 2px Cerulean, 2px away, on everything you can tab to (spec 5.5). */
+  :focus-visible {
+    outline: 2px solid var(--color-cerulean);
+    outline-offset: 2px;
+  }
+
+  button,
+  [role='button'],
+  a {
+    cursor: pointer;
+  }
+
+  ::placeholder {
+    color: var(--color-muted);
+    opacity: 0.8;
+  }
+}
+
+@layer components {
+  /* Numbers: money, counts, percentages and dates, with figures lined up. */
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  .input {
+    width: 100%;
+    background: var(--color-panel);
+    border: 1px solid var(--color-mist);
+    border-radius: var(--radius-input);
+    padding: 8px 12px;
+    color: var(--color-ink);
+    font: inherit;
+    min-height: 38px;
+  }
+
+  .input:hover {
+    border-color: var(--color-edge);
+  }
+
+  .input:focus-visible {
+    outline: 2px solid var(--color-cerulean);
+    outline-offset: 0;
+    border-color: var(--color-cerulean);
+  }
+
+  .input[aria-invalid='true'] {
+    border-color: var(--color-raspberry-dark);
+  }
+
+  .input:disabled,
+  .input[readonly] {
+    background: var(--color-well);
+    color: var(--color-muted);
+  }
+
+  .link {
+    color: var(--color-cerulean-dark);
+    text-decoration: none;
+  }
+
+  .link:hover {
+    text-decoration: underline;
+  }
+
+  .checkbox {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    flex: none;
+    border: 2px solid var(--color-edge);
+    border-radius: 6px;
+    background: var(--color-panel);
+    display: inline-grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .checkbox:checked {
+    background: var(--color-green-dark);
+    border-color: var(--color-green-dark);
+  }
+
+  .checkbox:checked::after {
+    content: '';
+    width: 9px;
+    height: 5px;
+    border: 2px solid var(--color-panel);
+    border-top: 0;
+    border-right: 0;
+    transform: rotate(-45deg) translate(1px, -1px);
+  }
+}

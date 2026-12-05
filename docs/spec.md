@@ -414,6 +414,7 @@ JSON under `/api`. Lists accept `q`, `sort`, `order`, `page`, `page_size` and th
 | `POST /api/activities` | Log an activity on a contact or deal. |
 | `PATCH`, `DELETE /api/activities/{id}` | Change or delete. Refused for stage-change entries. |
 | `GET /api/dashboard` | Every figure in section 4.3 in one answer. |
+| `GET /api/meta` | `{ today, stages: [{ key, label, open, probability }] }`: today's date and the stage table, so the frontend keeps no copy of the rules. |
 
 ### 7.5 Libraries
 
