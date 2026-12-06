@@ -25,7 +25,7 @@ What it promises:
 - It's tested in Google Chrome. Current versions of Edge, Safari and Firefox should work, but aren't tested.
 - Everything can be done with the keyboard alone, and every form field has a label (section 6).
 
-Not in the product yet: sign-in, user accounts or several people sharing the same data; a record of who did what; use from other computers; dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
+Not in the product yet: sign-in, user accounts or several people sharing the same data; a record of who did what; use from other computers; following the computer's own light or dark setting; a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
 
 ## 2. Records
 
@@ -88,7 +88,7 @@ Something that happened, or needs to happen, with a contact or deal.
 
 ### 3.1 Stages and probability
 
-| Stage       | Open or closed | Usual probability | Colour (section 5.1) |
+| Stage       | Open or closed | Usual probability | Colour (sections 5.1 and 5.7) |
 | ----------- | -------------- | ----------------- | -------------------- |
 | New         | Open           | 10%               | Cerulean |
 | Qualified   | Open           | 25%               | Marigold |
@@ -163,7 +163,8 @@ Designed for a 1440 × 900 window. Everything works from 1280 × 720, and down t
 
 ### 4.1 Layout and navigation
 
-- A sidebar on the left with the Accountable wordmark and links to Dashboard, Organizations, Contacts, Deals and Pipeline, each with an icon and its name. The sidebar sits on the page background, with no panel behind it. The current section is a solid Midnight pill with white text and a Sea Green icon, not a line on one edge.
+- A sidebar on the left with the Accountable wordmark and links to Dashboard, Organizations, Contacts, Deals and Pipeline, each with an icon and its name. The sidebar sits on the page background, with no panel behind it. The current section is a solid Midnight pill (Lifted Midnight in dark mode) with white text and a Sea Green icon, not a line on one edge.
+- **Light and dark mode:** a button at the foot of the sidebar, below the section links, switches between them. It names the mode it switches to: a moon icon and "Dark mode" in light mode, a sun icon and "Light mode" in dark mode. It looks like a sidebar link that isn't the current one, and comes after the section links in the tab order. The switch happens at once, with no reload, so nothing on the page is lost, and the focus stays on the button. Section 5.7 has the rest.
 - Each page has a header with its title and its main action, such as "Add deal".
 - Every page has its own address, so refresh, the back button and bookmarks work: `/`, `/organizations`, `/organizations/:id`, `/contacts`, `/contacts/:id`, `/deals`, `/deals/:id`, `/pipeline`. Anything else, including a record that doesn't exist, shows a "Page not found" page with a link to the dashboard.
 - Tables keep their search, sort, page and filter in the address, so a refresh shows the same rows. The smaller tables on a record's page do too, with a prefix to keep them apart, such as `contacts_q` and `deals_page`.
@@ -209,8 +210,8 @@ The landing page, titled "Dashboard", with today's date. It answers "how are sal
 - **Figure tiles:**
   - Revenue won this month: solid Sea Green with Midnight text.
   - Deals won this month: a Sea Green tint.
-  - Open pipeline: solid Midnight with white text, and a Raspberry "3 late" pill.
-  - Expected revenue: white.
+  - Open pipeline: solid Midnight (Lifted Midnight in dark mode) with white text, and a Raspberry "3 late" pill.
+  - Expected revenue: the panel colour, white in light mode and black in dark mode.
 
   Each tile has its label on the left and its figure on the right.
 
@@ -239,7 +240,7 @@ The landing page, titled "Dashboard", with today's date. It answers "how are sal
 - **Columns:** New, Qualified, Proposal, Negotiation, Won, Lost, left to right. Each column's header is a solid block of its stage colour (the badge colours in section 5.5), showing the stage name, how many deals, total value and, for open columns, expected revenue. Won and Lost say "Closed in the last 90 days" in its place. There's no background behind the rest of the column; the cards sit on the page.
 - **Board header:** total value, expected revenue and number of the open deals.
 - **Won and Lost columns** show deals closed in the last 90 days, and end with "See all won deals" or "See all lost deals", which opens the Deals table with that filter. Over time most deals end up won or lost, and thousands of cards would be slow to draw and no use to scroll through. The four open columns show every deal. Each column's totals cover the deals it shows.
-- **Cards:** deal name (up to two lines), organization, value, close date, and the Late badge if late. Clicking a card opens the deal's page. Cards are white, rounded and outline-free, with no shadow.
+- **Cards:** deal name (up to two lines), organization, value, close date, and the Late badge if late. Clicking a card opens the deal's page. Cards are the panel colour (white in light mode, black in dark mode), rounded and outline-free, with no shadow.
 - **Dragging:** drag a card to any place in any column. It stays exactly where it's dropped, after a refresh too. Dropping in another column changes the stage, with all the rules in section 3. The card and every total update at once, and the change saves in the background. Quick moves save one after another, in the order they were made. If saving fails, the board goes back and a message says "Couldn't move Annual subscription, 40 seats. It's back where it was."
 - **Keyboard:** Tab to a card, Space to pick it up, arrow keys to move it within and between columns, Space to drop, Escape to cancel. Enter opens the deal. A short hint above the board says how.
 - **Adding:** each column has an "Add deal" button. The form opens with that stage, and the new card goes to the top of the column.
@@ -265,7 +266,7 @@ The landing page, titled "Dashboard", with today's date. It answers "how are sal
 
 ## 5. Visual design
 
-The brand skill comes first, and this section follows it. Accountable is light mode only.
+The brand skill comes first, and this section follows it. Accountable has a light mode, the default, and a dark mode. Sections 5.1 and 5.2 give light mode's colours and surfaces, and section 5.7 says what changes in dark mode. Everything else applies to both.
 
 ### 5.1 Colours
 
@@ -291,7 +292,7 @@ Sea Green (1.9:1), Marigold (1.6:1) and Coral (2.4:1) on white are too light for
 - The sidebar and the pipeline columns sit on the page background, with no panel behind them.
 - No border on one edge of any panel, card, row or menu item. No ruled line across the top of the page. Table rows are separated by spacing and a hover tint, not lines.
 - Flat colour. Gradients only where they add something, such as a light fill under the revenue line, and never on buttons or panels.
-- Colours, including the charts' and the shadows on menus, pickers and a dragged card, are defined once as CSS variables, so dark mode can be added later.
+- Colours, including the charts' and the shadows on menus, pickers and a dragged card, are defined once, as CSS variables in one file, each with its light value and, where it differs, its dark value. Components use the variables by role, such as panel, text or muted text, and never check the mode themselves, so nothing outside that file changes with it.
 
 ### 5.3 Type
 
@@ -321,6 +322,44 @@ Sea Green (1.9:1), Marigold (1.6:1) and Coral (2.4:1) on white are too light for
 The dashboard and the pipeline follow mockup C, Stage colours: `docs/mockups/c-stages.html`, with its screenshots `c-stages-dashboard.png` and `c-stages-pipeline.png`, at 1440 × 900. The stage colours carry the design: a large funnel leads the dashboard beside bold figure tiles, and the pipeline's column headings are solid stage colours. Sections 4.1, 4.3, 4.7, 5.2 and 5.5 describe its layout.
 
 `docs/mockups/` also holds A, Midnight (`a-midnight.html`) and B, Compact (`b-compact.html`), two directions that weren't chosen. The mockups share their sample figures (`shared.js`) and fonts (`fonts/`).
+
+The mockups are light mode only. Dark mode keeps the same layout, with the colours in section 5.7.
+
+### 5.7 Dark mode
+
+Dark mode follows the brand skill's dark surfaces: a deep teal page, black panels and Sea Mist text.
+
+- **Switching:** the button at the foot of the sidebar (section 4.1). The choice is kept in the browser, so it survives a refresh and a restart, and `npm run seed` doesn't change it. A page opened in dark mode is dark from the first frame, with no flash of light mode.
+- **Everything follows the mode:** every page, panel, table, form, dialog, menu, picker, tooltip, chart, message and loading placeholder, and the parts Chrome draws itself, such as scrollbars and the date pickers.
+
+| Part | Light mode | Dark mode |
+| ---- | ---------- | --------- |
+| Page background | `#F0F4F5` | `#04232E` |
+| Panels, cards, white figure tiles and inputs | White | Black `#000000` |
+| Raised surfaces: dialogs, menus and pickers | White, with a shadow on menus and pickers | `#0C3644` |
+| Text | Midnight `#073B4C` | Sea Mist `#CDD8DB` |
+| Muted text | `#456C79` | `#93ADB5` |
+| Midnight fills | Midnight `#073B4C` | Lifted Midnight `#2B6466` |
+| Text, links and thin chart lines in a brand colour | The darker shades (section 5.1) | The lighter shades (below) |
+| Soft tints | Each brand colour mixed with 82% white | Each brand colour mixed with 75% of the page background |
+
+- **Raised surfaces:** a shadow barely shows on black, so dialogs, menus and pickers sit on a lighter surface instead, which keeps them apart from the black panels behind them.
+- **Lifted Midnight** replaces every solid Midnight block: the Negotiation stage (funnel, pipeline-by-stage bar, column heading and badge), the Open pipeline tile, the current section in the sidebar and the wordmark's mark, the current page in the pager, the chosen status filter, the confirm button in "Discard your changes?", stage-change icons in timelines, tooltips (the charts' too), messages and the "Skip to content" link. White text on it reaches 6.7:1 and Sea Mist 4.6:1. It's greener than New's dark Cerulean, so the two stages still look different, and it reaches 3.1:1 against black, enough for a chart bar.
+- **Fills that stay the same:** Sea Green, Marigold, Coral, Cerulean and Raspberry fills keep their brand values, and so do Sea Mist fills and the darker shades used as fills with white text (New and Lead badges, Late and overdue badges, delete buttons). Text on Sea Green, Marigold, Coral and Sea Mist fills stays Midnight, since Sea Mist text on them wouldn't be readable.
+- **Lighter shades** for text, links and thin chart lines: each brand colour mixed with 35% white, as the brand skill asks.
+
+  | Name      | Lighter shade | Used for |
+  | --------- | ------------- | -------- |
+  | Sea Green | `#5DE4C1`     | Text, the revenue line |
+  | Marigold  | `#FFD786`     | Text |
+  | Coral     | `#FAB49F`     | Text |
+  | Cerulean  | `#64B3CD`     | Links |
+  | Raspberry | `#F587A1`     | Error text and overdue text |
+
+- **Soft tints**, such as `#05504A` for Sea Green, carry Sea Mist text at over 6:1. Secondary buttons use a Midnight tint lighter than the raised surface, so they still show in a dialog. Hover tints, quiet fills, placeholder shapes, gridlines and the charts' centre line are a little lighter than the surface they sit on, where in light mode they're a little darker.
+- **Charts:** the same stage fills, with Lifted Midnight for Negotiation and `#77939D` for Lost (6.4:1 on black). The revenue line uses the lighter Sea Green, with the same light fill under it.
+- **Focus ring:** Cerulean in both modes: 5.3:1 on black, 4.1:1 on the page and 3.3:1 on raised surfaces.
+- **Contrast:** the same rules as light mode. Every text colour reaches 4.5:1 on every surface it's used on, raised surfaces and tints included, and chart marks and the focus ring reach 3:1. Sea Mist text is 11.2:1 on the page, 14.4:1 on black and 8.9:1 on raised surfaces; muted text 6.9:1, 8.9:1 and 5.5:1; the lighter shades at least 6.9:1 on the page and 5.4:1 on raised surfaces.
 
 ## 6. Keyboard and accessibility
 
@@ -354,6 +393,7 @@ Chrome  ->  React app (Vite, localhost:5173)
 - SQLite's foreign-key checks are turned on for every connection, and the deletes in section 3.8 cascade through them.
 - Search compares text through Python's `casefold`, registered on each connection, because SQLite's `lower()` only handles A to Z.
 - The API has no route that wipes data. The tests reset their own database with the seed command.
+- Light or dark mode belongs to the browser, not the data: the frontend keeps it in the browser's local storage, and the backend knows nothing of it. A short script in `index.html` sets the mode before the page first draws, so dark mode never flashes light. Light mode is used when nothing is stored, or when what's stored isn't a mode.
 
 ### 7.2 Where things go
 
@@ -434,7 +474,7 @@ Popular, well-supported libraries, as `docs/TECH_STACK.md` asks.
 | Dates | date-fns |
 | Icons | Lucide |
 | Fonts | Fontsource |
-| Styling | Tailwind CSS, with the brand colours as CSS variables |
+| Styling | Tailwind CSS, with every colour as a CSS variable that has a light and a dark value (section 5.2). Dark mode needs no library of its own. |
 | Backend | FastAPI, SQLAlchemy Core, Pydantic, Uvicorn |
 | Running both servers, and every test suite, from one command | concurrently |
 
@@ -476,10 +516,10 @@ With 3,000 organizations, 3,000 contacts, 3,000 deals and 20,000 activities on a
 ## 10. Testing
 
 - **Backend (pytest):** every rule in section 3: probabilities, close dates, late, stage-change entries, furthest stage, timelines, follow-up windows, linked-record checks, delete cascades and their counts. Also search, sorting and paging, every dashboard figure, moves on the board, two saves at once, and the sample data.
-- **Frontend (Vitest):** formatting money and dates, form checks, table state in the address, board totals and keyboard moves, how timeline entries read, dashboard figures, and the forms and dialogs.
-- **End to end (Playwright, installed Chrome):** every section and action a salesperson uses, including dragging a card and refreshing, moving a card and adding, editing and deleting with the keyboard alone, axe's WCAG 2.2 AA checks on every screen and dialog, every screen at 1024 wide, and no console errors on any screen. A separate `speed` project checks section 7.6 on the large data set.
+- **Frontend (Vitest):** formatting money and dates, form checks, table state in the address, board totals and keyboard moves, how timeline entries read, dashboard figures, the forms and dialogs, and the mode button.
+- **End to end (Playwright, installed Chrome):** every section and action a salesperson uses, including dragging a card and refreshing, moving a card and adding, editing and deleting with the keyboard alone, switching to dark mode and back with the choice kept after a reload, axe's WCAG 2.2 AA checks on every screen and dialog in light and in dark mode, every screen at 1024 wide, and no console errors on any screen. A separate `speed` project checks section 7.6 on the large data set.
 - The tests use their own database (`data/e2e.db` and temporary files) and ports (8100 and 5180), so they never touch your data or a running app.
 - **Coverage:** pytest and Vitest each fail below 80% unit test coverage: pytest counts lines and branches in `backend/`, Vitest counts statements, branches, functions and lines in `frontend/src`.
 - **Code checks (`npm run check`):** Prettier and ESLint (typescript-eslint, React Hooks and jsx-a11y recommended rules) for the frontend and `e2e/`; ruff format and ruff check for the backend; at most 15 cyclomatic complexity per function (ESLint's `complexity`, ruff's C901); tsc and ty; gitleaks over the files and the git history.
 - **CI (`.github/workflows/ci.yml`):** on every push to any branch, GitHub Actions runs gitleaks first, then `npm run check` with the Google Chrome on its Ubuntu runner. When the checks fail, the run keeps the Playwright report to download. It uses no secrets.
-- Passing tests isn't enough on its own: a change is also used end to end in Chrome, the way a salesperson would, with each screen checked by eye and the console open.
+- Passing tests isn't enough on its own: a change is also used end to end in Chrome, the way a salesperson would, with each screen checked by eye, in both modes, and the console open.
