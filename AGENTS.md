@@ -39,6 +39,11 @@ GitHub Actions (`.github/workflows/ci.yml`) runs gitleaks, then `npm run check`,
 
 The table at the end gives each check's exit code. A failed Playwright test keeps its trace in `test-results/`: read it before changing code. `speed.spec.ts` has time limits and fails on a busy machine. If it does, close other apps and rerun it with `npx playwright test --project=speed --no-deps`.
 
+What the checks have missed more than once:
+
+- axe only fails text it can judge on screen when it runs. It never sees hover states, and it lets single characters and text over see-through fills pass as "needs review". When you put text on a background, including a hover, a tint or a see-through wash, add the pair to `frontend/src/styles/contrast.test.ts`.
+- The e2e specs run one after another on one database, so records a spec makes stay there for the specs after it. Make records only in the tests that need them, and name them with `unique()` so they can't push sample rows off a table's first page or match another spec's search.
+
 ## Hooks
 
 - A git pre-commit hook (`lefthook.yml`) formats the staged files, then runs lint, types and gitleaks. If it stops a commit, fix what it found: don't use `--no-verify`.
