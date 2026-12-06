@@ -23,7 +23,7 @@ Read only the current change's folder, the one for the branch you're on (`git br
 
 Run `npm run check` before you call a piece of work done. It runs every check one after another, even when an earlier one fails, and exits non-zero if any fails:
 
-1. `prettier`, `eslint`: formatting and lint for the frontend and `e2e/` (TypeScript, React Hooks and accessibility rules, complexity 15 at most)
+1. `prettier`, `eslint`: formatting and lint for the frontend, `e2e/` and `.claude/hooks/` (TypeScript, React Hooks and accessibility rules, complexity 15 at most)
 2. `ruff-format`, `ruff`: formatting and lint for the backend (complexity 15 at most)
 3. `tsc`, `ty`: type checks for the frontend and `e2e/`, and for the backend
 4. `gitleaks`: secrets in the files and the git history (the git-ignored `.env` is allowed)
@@ -34,3 +34,8 @@ Run `npm run check` before you call a piece of work done. It runs every check on
 `npm run check:quick` runs all but `e2e`. `npm test` runs the last three. `npm run format` fixes the formatting. Fix what a check finds: don't weaken a rule, skip it in a comment or lower a threshold. If a rule doesn't suit the project, ask first.
 
 The table at the end gives each check's exit code. A failed Playwright test keeps its trace in `test-results/`: read it before changing code. `speed.spec.ts` has time limits and fails on a busy machine. If it does, close other apps and rerun it with `npx playwright test --project=speed --no-deps`.
+
+## Hooks
+
+- A git pre-commit hook (`lefthook.yml`) formats the staged files, then runs lint, types and gitleaks. If it stops a commit, fix what it found: don't use `--no-verify`.
+- In Claude Code (`.claude/settings.json`), `npm run check:quick` runs when you finish a turn and any failure comes back to you once, and edits to `.env` are blocked: ask the user to change it.

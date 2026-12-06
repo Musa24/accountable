@@ -1,0 +1,37 @@
+# Git hooks. `npm install` installs them (lefthook's postinstall runs `lefthook install`).
+# The pre-commit hook formats the staged files, then runs lint, types and gitleaks.
+# It leaves the tests to `npm run check`, so a commit stays quick. `git commit --no-verify` skips it.
+glob_matcher: doublestar
+
+pre-commit:
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: prettier
+            glob: ['frontend/**', 'e2e/**', '.claude/hooks/**', 'playwright.config.ts', 'eslint.config.mjs']
+            run: npx prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: ruff-format
+            glob: 'backend/**/*.py'
+            run: uv run ruff format {staged_files}
+            stage_fixed: true
+
+    - name: checks
+      group:
+        parallel: true
+        jobs:
+          - name: eslint
+            glob: ['{frontend,e2e,.claude/hooks}/**/*.{mjs,ts,tsx}', 'playwright.config.ts', 'eslint.config.mjs']
+            run: npx eslint --max-warnings 0 --no-warn-ignored {staged_files}
+          - name: ruff
+            glob: 'backend/**/*.py'
+            run: uv run ruff check {staged_files}
+          # Types are checked across the whole project: a change in one file can break another.
+          - name: tsc
+            run: npm run -s check:tsc
+          - name: ty
+            run: npm run -s check:ty
+          - name: gitleaks
+            run: gitleaks git --pre-commit --staged --no-banner --redact --verbose .

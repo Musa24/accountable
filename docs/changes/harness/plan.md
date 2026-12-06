@@ -4,8 +4,8 @@
 
 | Check | Tool | Settings |
 | ----- | ---- | -------- |
-| Formatting, frontend and `e2e/` | Prettier | `.prettierrc.json`: no semicolons, single quotes, 120 wide, the style the code already had |
-| Lint, frontend and `e2e/` | ESLint 10 | `eslint.config.mjs`: `@eslint/js` and typescript-eslint recommended everywhere; React Hooks and jsx-a11y recommended in `frontend/src`; `complexity` at 15; `--max-warnings 0` |
+| Formatting, frontend, `e2e/` and `.claude/hooks/` | Prettier | `.prettierrc.json`: no semicolons, single quotes, 120 wide, the style the code already had |
+| Lint, frontend, `e2e/` and `.claude/hooks/` | ESLint 10 | `eslint.config.mjs`: `@eslint/js` and typescript-eslint recommended everywhere; React Hooks and jsx-a11y recommended in `frontend/src`; `complexity` at 15; `--max-warnings 0` |
 | Formatting, backend | ruff format | `pyproject.toml`: 120 wide |
 | Lint, backend | ruff check | ruff's default rules plus C901, `max-complexity = 15` |
 | Types, frontend | tsc (TypeScript 7) | `tsc -b . ../e2e` in `frontend/`; `e2e/tsconfig.json` brings the Playwright tests and config into the type check |
@@ -23,6 +23,26 @@
 
 Formatting first (`npm run format`), then one agent per area of the code, each owning its own files so they could work side by side: the backend's types and lint, the sample data, the forms, the API layer and shared UI, the pipeline, the tables, the record tables and actions, the dashboard and timeline, and the pages and layout. Each fixed the findings in its files and wrote behaviour tests until its files were well over 80%.
 
+## Hooks
+
+| Hook | File | Runs |
+| ---- | ---- | ---- |
+| Git pre-commit | `lefthook.yml` | Formats the staged files (Prettier, ruff format) and stages the result, then runs ESLint and ruff on the staged files, tsc and ty on the whole project, and gitleaks on the staged changes |
+| Claude Code `Stop` | `.claude/hooks/check-on-stop.mjs` | `npm run check:quick` when Claude finishes a turn; on a failure it blocks the stop once and sends the failing checks' output back |
+| Claude Code `PreToolUse` | `.claude/hooks/protect-env.mjs` | Before Edit, Write, MultiEdit, NotebookEdit and Bash: denies the call if it would touch `.env` |
+
+- lefthook comes from npm (`lefthook` in `devDependencies`). Its postinstall runs `lefthook install`, so `npm run setup` installs the git hook on Mac, Linux and Windows with nothing else to install. `git commit --no-verify` skips it.
+- The pre-commit hook formats and lints only the files in each check's scope, so it never touches a file `npm run check` doesn't check. Types run across the whole project, because a change in one file can break another. gitleaks runs with `--verbose`, so a finding names the file, line and rule (the secret itself redacted). lefthook hides the unstaged part of a partly staged file while it runs, so only the staged part is formatted and committed. `glob_matcher: doublestar` gives `**` its usual meaning.
+- The two Claude Code hooks are Node scripts, so they run wherever the project does, and they're in Prettier's and ESLint's scope. They're set in `.claude/settings.json`, which is committed, so they apply to everyone who opens the project in Claude Code.
+- The `Stop` hook lets Claude stop when `stop_hook_active` is set, which means Claude is already carrying on because of this hook: that's what limits it to one block per turn. It sends only the failing checks' output, without the passing tests' lines and cut in the middle past 200 lines a check. `check:quick` takes about 3 minutes, so the hook skips it when the files are the same as at its last passing run. It fingerprints every file git doesn't ignore, staged or not, by adding them to a copy of the index and taking `git write-tree`, and keeps the passing fingerprint in `.git/claude-check-quick-passed`. Its timeout is 15 minutes.
+- The `.env` hook denies a file tool whose path is named `.env` or links to a `.env`, existing or not. A shell command can't be read reliably for whether it writes, so it denies any Bash command that names a `.env` file, reads included (reading `.env` is already denied in the settings). `.env.example`, `.envrc` and `prod.env` are allowed. A command that builds the name at run time, such as `'.e''nv'`, isn't caught: the hook is a guard against mistakes, not a sandbox.
+
 ## Proof
 
 `npm run check` passes, with its output shown to the user.
+
+The hooks, each tested for real:
+
+- **Pre-commit**, with real commits on a throwaway branch in a separate worktree: badly formatted TypeScript and Python were committed formatted, with nothing left over; an unused variable and an unused import were stopped by ESLint and ruff; a string in a number was stopped by tsc and ty; a made-up GitHub token was stopped by gitleaks, which named the file, line and rule; a partly staged file had only its staged half formatted and committed; a docs-only commit ran only types and gitleaks. No test ran. Each commit took 3 to 7 seconds.
+- **Stop**: with a badly formatted file, an unused import and a failing pytest test, the hook blocked with `prettier, ruff, backend` and each one's errors. With `stop_hook_active` it exited at once with nothing. On a passing tree it allowed the stop and saved the fingerprint, and a second run skipped in under a second. The fingerprint changes when a file is added or edited, and not when ignored files such as `.coverage` or the database change. Then live in a Claude Code session: a deliberate failure at the end of a turn came back to Claude once, and the next stop went through.
+- **`.env`**: 23 tool calls run through the script, each with the expected answer (Write, Edit, MultiEdit, NotebookEdit, links to a `.env` that exists and one that doesn't, and Bash reads, appends, `sed -i`, `cp`, `rm` and a Python one-liner denied; `.env.example`, `.envrc`, `prod.env`, a link to another file and ordinary commands allowed). Then live in a Claude Code session: a Write to a `.env` and a shell append to one were both denied.

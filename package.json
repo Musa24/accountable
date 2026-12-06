@@ -17,14 +17,14 @@
     "test:e2e": "playwright test",
     "check": "concurrently -m 1 --timings -n prettier,eslint,ruff-format,ruff,tsc,ty,gitleaks,backend,frontend,e2e \"npm run check:prettier\" \"npm run check:eslint\" \"npm run check:ruff-format\" \"npm run check:ruff\" \"npm run check:tsc\" \"npm run check:ty\" \"npm run check:secrets\" \"npm run test:backend\" \"npm run test:frontend\" \"npm run test:e2e\"",
     "check:quick": "concurrently -m 1 --timings -n prettier,eslint,ruff-format,ruff,tsc,ty,gitleaks,backend,frontend \"npm run check:prettier\" \"npm run check:eslint\" \"npm run check:ruff-format\" \"npm run check:ruff\" \"npm run check:tsc\" \"npm run check:ty\" \"npm run check:secrets\" \"npm run test:backend\" \"npm run test:frontend\"",
-    "check:prettier": "prettier --check frontend e2e playwright.config.ts eslint.config.mjs",
-    "check:eslint": "eslint --max-warnings 0 frontend e2e playwright.config.ts eslint.config.mjs",
+    "check:prettier": "prettier --check frontend e2e playwright.config.ts eslint.config.mjs .claude/hooks",
+    "check:eslint": "eslint --max-warnings 0 frontend e2e playwright.config.ts eslint.config.mjs .claude/hooks",
     "check:ruff-format": "uv run ruff format --check backend",
     "check:ruff": "uv run ruff check backend",
     "check:tsc": "npm run typecheck -w frontend",
     "check:ty": "uv run ty check --error-on-warning backend",
     "check:secrets": "gitleaks dir --no-banner --redact . && gitleaks git --no-banner --redact .",
-    "format": "prettier --write frontend e2e playwright.config.ts eslint.config.mjs && uv run ruff format backend"
+    "format": "prettier --write frontend e2e playwright.config.ts eslint.config.mjs .claude/hooks && uv run ruff format backend"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -36,6 +36,7 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
+    "lefthook": "^2.3.1",
     "prettier": "^3.10.2",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0"

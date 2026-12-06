@@ -14,3 +14,11 @@ One command that tells a coding agent, or a person, whether a piece of work is d
 `npm run check:quick` runs the same checks without the end-to-end tests. `npm run format` fixes the formatting.
 
 What the checks find gets fixed without weakening any rule. A rule that doesn't suit the project is raised with the user first. `AGENTS.md` tells agents to run `npm run check`.
+
+## Hooks
+
+Some checks also run on their own, so they don't depend on anyone remembering:
+
+- **Before each commit**, a lefthook pre-commit hook formats the staged files, then runs lint, types and gitleaks. It leaves the tests out, so a commit stays quick.
+- **When the coding agent finishes a turn**, a Claude Code hook runs `npm run check:quick` and sends any failure back to the agent to fix. It blocks the agent once, then lets it stop, so it can't loop forever.
+- **A Claude Code hook blocks any edit to `.env`**, which holds the user's secrets.

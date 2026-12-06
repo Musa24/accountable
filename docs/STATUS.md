@@ -42,6 +42,8 @@ Run these in the `accountable` folder.
 
 The data lives in `data/accountable.db`. The tests use their own database (`data/e2e.db` and temporary files) and their own ports (8100 and 5180), so `npm test` can run while `npm run dev` is up.
 
+`npm run setup` also installs a git pre-commit hook: each commit formats the staged files, then runs lint, types and gitleaks, in a few seconds. `git commit --no-verify` skips it.
+
 ## Done
 
 - **Plan:** `docs/intent.md` (now `docs/changes/mvp/intent.md`) updated after the interview. It now covers what deleting does to linked records, which links are required, stage probabilities, close dates on won and lost deals, which timelines an activity shows in, the follow-up window, sample data, scale, setup, browsers and keyboard use.
@@ -144,6 +146,12 @@ The data lives in `data/accountable.db`. The tests use their own database (`data
   - Fixed what the checks found, with no rule weakened and no disable or ignore comments. Functions over the complexity limit were split into named steps: the three record forms (one shared `errorMessages` helper), the API client, `writeTableState`, `ContactPage` and the seed's `load_sample` (checked to give exactly the same sample data, row by row). The Patch models' `# type: ignore` comments are gone: a field that may be left out but not null is now `T | MISSING`, Pydantic's own sentinel. The picker's combobox has `aria-controls` and `aria-expanded`, and no longer sets state in an effect. The activity form uses `useWatch`. Unused `name_of()` in `services/organizations.py` is deleted.
   - Frontend unit coverage went from 39% to 99% of statements (97% of branches), with behaviour tests for the board, tables, pages, dashboard, timeline, forms, API hooks and shared UI. The backend went from 95% to 99%, including the seed command.
   - Tests: 265 pytest, 431 Vitest, 71 Playwright, all passing.
+
+- **Harness, hooks:** three hooks run checks on their own. Details and how each was tested are in `docs/changes/harness/plan.md`.
+  - **Git pre-commit** (lefthook, `lefthook.yml`): formats the staged files, then runs ESLint and ruff on them, tsc and ty on the whole project, and gitleaks on the staged changes. No tests, so a commit takes 3 to 7 seconds. `npm run setup` installs it.
+  - **Claude Code, end of a turn** (`.claude/hooks/check-on-stop.mjs`): runs `npm run check:quick` and sends the failing checks' output back to Claude, blocking it once, then lets it stop. It skips the run, which takes about 3 minutes, when the files are the same as at its last passing run.
+  - **Claude Code, `.env`** (`.claude/hooks/protect-env.mjs`): denies any file edit to `.env` and any shell command that names it.
+  - The hook scripts are in Prettier's and ESLint's scope.
 
 ## Next
 
