@@ -87,7 +87,7 @@ export function Picker({
         <Popover.Content
           align="start"
           sideOffset={6}
-          className="z-[60] w-[var(--radix-popover-trigger-width)] min-w-64 rounded-2xl bg-panel p-1.5 shadow-[0_8px_30px_rgb(7_59_76/0.16)]"
+          className="z-[60] w-[var(--radix-popover-trigger-width)] min-w-64 rounded-2xl bg-panel p-1.5 shadow-float"
         >
           <Command shouldFilter={false} loop label={placeholder} value={active} onValueChange={setActive}>
             <Command.Input

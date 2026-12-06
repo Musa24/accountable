@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
-import { useContact, useSaveContact } from '../../api/hooks.ts'
+import { freshRecord, useContact, useSaveContact } from '../../api/hooks.ts'
 import type { ContactDetail, ContactInput, ContactSaved } from '../../api/types.ts'
 import { count } from '../../lib/format.ts'
 import { type ContactValues, type Option, STATUSES, contactSchema } from '../../lib/schemas.ts'
@@ -24,7 +24,8 @@ const FIELDS = ['name', 'email', 'phone', 'job_title', 'organization', 'status']
 
 export function ContactForm({ id, organization, onClose, onSaved }: Props) {
   const record = useContact(id ?? 0, id !== undefined)
-  if (id !== undefined && !record.data) {
+  const initial = freshRecord(record)
+  if (id !== undefined && !initial) {
     return (
       <FormDialog
         title="Edit contact"
@@ -35,7 +36,7 @@ export function ContactForm({ id, organization, onClose, onSaved }: Props) {
       />
     )
   }
-  return <ContactFields initial={record.data} organization={organization} onClose={onClose} onSaved={onSaved} />
+  return <ContactFields initial={initial} organization={organization} onClose={onClose} onSaved={onSaved} />
 }
 
 /** "Ana Ruiz is the main contact on 2 deals with Northwind Logistics. Those deals will have no main contact." */

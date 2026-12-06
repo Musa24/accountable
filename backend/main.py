@@ -13,15 +13,22 @@ from backend.tables import metadata
 
 
 def prepare_database(engine: Engine, seed_if_new: bool) -> None:
-    """Create the tables, and load the sample data if the database is new."""
-    is_new = not inspect(engine).has_table("organizations")
-    with engine.begin() as conn:
-        metadata.create_all(conn)
-    if is_new and seed_if_new:
-        from backend.seed import load_sample
+    """Create the tables, and load the sample data if the database is new.
 
-        with engine.begin() as conn:
-            load_sample(conn)
+    One transaction, so a first start stopped part way (Ctrl+C) leaves no tables behind,
+    and the next start still sees a new database and loads the sample data.
+    """
+    with engine.begin() as conn:
+        is_new = not inspect(conn).has_table("organizations")
+        metadata.create_all(conn)
+        # create_all skips tables that exist, with their indexes, so add any index an older database lacks.
+        for table in metadata.sorted_tables:
+            for index in table.indexes:
+                index.create(conn, checkfirst=True)
+        if is_new and seed_if_new:
+            from backend import seed
+
+            seed.load_sample(conn)
 
 
 def create_app(db_path: Path | None = None, *, seed_if_new: bool = True) -> FastAPI:

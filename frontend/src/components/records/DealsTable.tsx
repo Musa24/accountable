@@ -101,7 +101,7 @@ export function DealsTable({ prefix, organizationId, contactId, onAdd }: Props) 
   )
   const [state, change] = useTableState(config)
   const result = useDeals({ ...toListParams(state), organization_id: organizationId, contact_id: contactId })
-  const { dialog, close, actions } = useRowDialog()
+  const { dialog, close, actions, deleted } = useRowDialog()
   // On a record's page, leave out what every row would repeat. A main contact is always
   // at the deal's organization (spec 3.7), so a contact's deals are all with theirs.
   const columns = useMemo(
@@ -157,7 +157,7 @@ export function DealsTable({ prefix, organizationId, contactId, onAdd }: Props) 
         actions={actions}
       />
       {dialog?.kind === 'edit' && <DealForm id={dialog.id} onClose={close} />}
-      {dialog?.kind === 'delete' && <DeleteRecord kind="deal" id={dialog.id} onClose={close} />}
+      {dialog?.kind === 'delete' && <DeleteRecord kind="deal" id={dialog.id} onClose={close} onDeleted={deleted} />}
     </>
   )
 }

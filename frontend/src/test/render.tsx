@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider, type QueryKey } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { vi } from 'vitest'
@@ -11,6 +11,7 @@ export type Answers = Record<string, unknown | ((url: URL) => unknown)>
 
 export const META: Meta = {
   today: '2026-12-05',
+  default_close_date: '2027-01-04',
   stages: [
     { key: 'new', label: 'New', open: true, probability: 10 },
     { key: 'qualified', label: 'Qualified', open: true, probability: 25 },
@@ -23,8 +24,11 @@ export const META: Meta = {
 
 export const page = <T,>(items: T[]) => ({ items, total: items.length, page: 1, page_size: 25 })
 
-/** Renders with the app's providers and a fake API in place of fetch. */
-export function renderWithApi(ui: ReactElement, answers: Answers = {}) {
+/**
+ * Renders with the app's providers and a fake API in place of fetch. `cached` puts answers in the
+ * query cache first, as if an earlier screen had fetched them.
+ */
+export function renderWithApi(ui: ReactElement, answers: Answers = {}, cached: [QueryKey, unknown][] = []) {
   const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
     const url = new URL(String(input), 'http://localhost')
     const answer = answers[url.pathname.replace(/^\/api/, '')]
@@ -36,6 +40,7 @@ export function renderWithApi(ui: ReactElement, answers: Answers = {}) {
   })
   vi.stubGlobal('fetch', fetchMock)
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
+  for (const [key, data] of cached) client.setQueryData(key, data)
   const result = render(
     <QueryClientProvider client={client}>
       <TooltipProvider>

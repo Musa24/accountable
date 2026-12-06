@@ -1,10 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { addDays } from 'date-fns'
 import { useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
-import { useDeal, useMeta, useSaveDeal } from '../../api/hooks.ts'
+import { freshRecord, useDeal, useMeta, useSaveDeal } from '../../api/hooks.ts'
 import type { Deal, DealInput, Meta, StageKey } from '../../api/types.ts'
-import { isoDay, toDay } from '../../lib/format.ts'
 import { type DealValues, type Option, STAGES, dealSchema } from '../../lib/schemas.ts'
 import { Field } from '../ui/Field.tsx'
 import { useToast } from '../ui/Toast.tsx'
@@ -23,12 +21,12 @@ type Props = {
 }
 
 const FIELDS = ['name', 'organization', 'contact', 'stage', 'value', 'probability', 'close_date'] as const
-const NEW_DEAL_DAYS = 30
 
 export function DealForm({ id, defaults, onClose, onSaved }: Props) {
   const meta = useMeta()
   const record = useDeal(id ?? 0, id !== undefined)
-  const waiting = !meta.data || (id !== undefined && !record.data)
+  const initial = freshRecord(record)
+  const waiting = !meta.data || (id !== undefined && !initial)
   if (waiting) {
     const error = meta.error ?? record.error
     return (
@@ -41,7 +39,7 @@ export function DealForm({ id, defaults, onClose, onSaved }: Props) {
       />
     )
   }
-  return <DealFields meta={meta.data!} initial={record.data} defaults={defaults} onClose={onClose} onSaved={onSaved} />
+  return <DealFields meta={meta.data!} initial={initial} defaults={defaults} onClose={onClose} onSaved={onSaved} />
 }
 
 export function DealFields({
@@ -79,9 +77,7 @@ export function DealFields({
       stage: startStage,
       value: initial ? String(initial.value) : '',
       probability: String(initial?.probability ?? stageInfo(startStage).probability),
-      close_date:
-        initial?.close_date ??
-        (stageInfo(startStage).open ? isoDay(addDays(toDay(meta.today), NEW_DEAL_DAYS)) : meta.today),
+      close_date: initial?.close_date ?? (stageInfo(startStage).open ? meta.default_close_date : meta.today),
     },
   })
 

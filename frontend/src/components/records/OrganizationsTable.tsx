@@ -9,14 +9,10 @@ import { Button } from '../ui/Button.tsx'
 import { OrganizationForm } from '../forms/OrganizationForm.tsx'
 import { DeleteRecord } from './DeleteRecord.tsx'
 import { useRowDialog } from './RowActions.tsx'
+import { WebsiteLink } from './WebsiteLink.tsx'
 
 const CONFIG: TableConfig = {
   sorts: ['name', 'industry', 'website', 'contact_count', 'open_deal_count', 'open_pipeline'],
-}
-
-/** "northwind.example" for "https://northwind.example/". */
-export function siteName(url: string): string {
-  return url.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').replace(/\/$/, '')
 }
 
 const COLUMNS: TableColumn<OrganizationRow>[] = [
@@ -35,9 +31,7 @@ const COLUMNS: TableColumn<OrganizationRow>[] = [
     header: 'Website',
     cell: (row) =>
       row.website ? (
-        <a href={row.website} target="_blank" rel="noreferrer" className="link">
-          {siteName(row.website)}
-        </a>
+        <WebsiteLink url={row.website} />
       ) : (
         <span className="text-muted">–</span>
       ),
@@ -50,7 +44,7 @@ const COLUMNS: TableColumn<OrganizationRow>[] = [
 export function OrganizationsTable({ onAdd }: { onAdd: () => void }) {
   const [state, change] = useTableState(CONFIG)
   const result = useOrganizations(toListParams(state))
-  const { dialog, close, actions } = useRowDialog()
+  const { dialog, close, actions, deleted } = useRowDialog()
 
   return (
     <>
@@ -67,7 +61,7 @@ export function OrganizationsTable({ onAdd }: { onAdd: () => void }) {
         actions={actions}
       />
       {dialog?.kind === 'edit' && <OrganizationForm id={dialog.id} onClose={close} />}
-      {dialog?.kind === 'delete' && <DeleteRecord kind="organization" id={dialog.id} onClose={close} />}
+      {dialog?.kind === 'delete' && <DeleteRecord kind="organization" id={dialog.id} onClose={close} onDeleted={deleted} />}
     </>
   )
 }

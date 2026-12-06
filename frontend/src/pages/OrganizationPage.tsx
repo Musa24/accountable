@@ -10,7 +10,7 @@ import { ContactsTable } from '../components/records/ContactsTable.tsx'
 import { DealsTable } from '../components/records/DealsTable.tsx'
 import { DeleteRecord } from '../components/records/DeleteRecord.tsx'
 import { DetailList, Empty, FigureTile, RecordSkeleton } from '../components/records/Details.tsx'
-import { siteName } from '../components/records/OrganizationsTable.tsx'
+import { WebsiteLink } from '../components/records/WebsiteLink.tsx'
 import { Button } from '../components/ui/Button.tsx'
 import { Panel } from '../components/ui/Panel.tsx'
 import { count, money } from '../lib/format.ts'
@@ -42,9 +42,7 @@ export function OrganizationPage() {
               {
                 label: 'Website',
                 value: org.website ? (
-                  <a href={org.website} target="_blank" rel="noreferrer" className="link">
-                    {siteName(org.website)}
-                  </a>
+                  <WebsiteLink url={org.website} />
                 ) : (
                   <Empty />
                 ),

@@ -1,6 +1,7 @@
 import {
   type QueryClient,
   type QueryKey,
+  type UseQueryResult,
   keepPreviousData,
   useInfiniteQuery,
   useMutation,
@@ -90,6 +91,15 @@ export function useDeals(params: ListParams, enabled = true) {
     placeholderData: keepPreviousData,
     enabled,
   })
+}
+
+/**
+ * For an edit form: the record, once it has been fetched since the form opened. The cache may hold
+ * an older copy, and a form sends every field, so starting from it would undo changes made since,
+ * such as a deal moved on the board.
+ */
+export function freshRecord<T>(record: UseQueryResult<T>): T | undefined {
+  return record.isFetchedAfterMount && !record.isError ? record.data : undefined
 }
 
 export function useOrganization(id: number, enabled = true) {

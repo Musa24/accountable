@@ -66,7 +66,8 @@ export function DataTable<T extends { id: number }>({ caption, columns, rows, so
   return (
     // Relative, so screen-reader-only text in the table scrolls with it rather than widening the page.
     <div className={`relative overflow-x-auto transition-opacity ${busy ? 'opacity-60' : ''}`}>
-      <table aria-busy={busy || undefined} className="w-full border-separate border-spacing-0 text-left">
+      {/* tabIndex -1: the focus can come here after a row is deleted (RowActions). */}
+      <table tabIndex={-1} aria-busy={busy || undefined} className="w-full border-separate border-spacing-0 text-left">
         <caption className="sr-only">{caption}</caption>
         <thead>
           {table.getHeaderGroups().map((group) => (

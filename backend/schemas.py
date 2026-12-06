@@ -10,6 +10,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
+from backend.tables import SQLITE_MAX_INT
+
 # Something@something.something. Kept simple on purpose, and the same pattern as the frontend's.
 EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 SCHEME_PATTERN = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*://")
@@ -72,6 +74,8 @@ Description = Annotated[str, BeforeValidator(_description)]
 When = Annotated[datetime, BeforeValidator(_when)]
 Money = Annotated[int, Field(ge=0, le=1_000_000_000_000)]
 Percent = Annotated[int, Field(ge=0, le=100)]
+# A record's id. One SQLite couldn't store can't belong to a record, so it gets a 422 for its field.
+Id = Annotated[int, Field(ge=1, le=SQLITE_MAX_INT)]
 StageKey = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
 Status = Literal["lead", "qualified", "customer"]
 ActivityType = Literal["note", "call", "email", "stage_change"]
@@ -106,7 +110,7 @@ class ContactCreate(_In):
     email: Email = None
     phone: OptionalText = None
     job_title: OptionalText = None
-    organization_id: int | None = None
+    organization_id: Id | None = None
     status: Status = "lead"
 
 
@@ -115,7 +119,7 @@ class ContactPatch(_In):
     email: Email = None
     phone: OptionalText = None
     job_title: OptionalText = None
-    organization_id: int | None = None
+    organization_id: Id | None = None
     status: Status = None  # type: ignore[assignment]
 
 
@@ -124,8 +128,8 @@ class ContactPatch(_In):
 
 class DealCreate(_In):
     name: Name
-    organization_id: int
-    contact_id: int | None = None
+    organization_id: Id
+    contact_id: Id | None = None
     stage: StageKey = "new"
     value: Money
     probability: Percent | None = None
@@ -134,8 +138,8 @@ class DealCreate(_In):
 
 class DealPatch(_In):
     name: Name = None  # type: ignore[assignment]
-    organization_id: int = None  # type: ignore[assignment]
-    contact_id: int | None = None
+    organization_id: Id = None  # type: ignore[assignment]
+    contact_id: Id | None = None
     stage: StageKey = None  # type: ignore[assignment]
     value: Money = None  # type: ignore[assignment]
     probability: Percent = None  # type: ignore[assignment]
@@ -144,7 +148,7 @@ class DealPatch(_In):
 
 class DealMove(_In):
     stage: StageKey
-    before_deal_id: int | None = None
+    before_deal_id: Id | None = None
 
 
 # Activities
@@ -152,8 +156,8 @@ class DealMove(_In):
 
 class ActivityCreate(_In):
     type: ActivityType
-    contact_id: int | None = None
-    deal_id: int | None = None
+    contact_id: Id | None = None
+    deal_id: Id | None = None
     description: Description
     occurred_at: When
     follow_up_date: date | None = None
@@ -162,8 +166,8 @@ class ActivityCreate(_In):
 
 class ActivityPatch(_In):
     type: ActivityType = None  # type: ignore[assignment]
-    contact_id: int | None = None
-    deal_id: int | None = None
+    contact_id: Id | None = None
+    deal_id: Id | None = None
     description: Description = None  # type: ignore[assignment]
     occurred_at: When = None  # type: ignore[assignment]
     follow_up_date: date | None = None

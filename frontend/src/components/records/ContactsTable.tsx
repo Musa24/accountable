@@ -110,7 +110,7 @@ export function ContactsTable({ prefix, organizationId, onAdd }: Props) {
   )
   const [state, change] = useTableState(config)
   const result = useContacts({ ...toListParams(state), organization_id: organizationId })
-  const { dialog, close, actions } = useRowDialog()
+  const { dialog, close, actions, deleted } = useRowDialog()
   const columns = useMemo(() => (main ? COLUMNS : COLUMNS.filter((column) => column.id !== 'organization')), [main])
 
   const status = state.filters.status as keyof typeof STATUS_LABELS | undefined
@@ -134,7 +134,7 @@ export function ContactsTable({ prefix, organizationId, onAdd }: Props) {
         actions={actions}
       />
       {dialog?.kind === 'edit' && <ContactForm id={dialog.id} onClose={close} />}
-      {dialog?.kind === 'delete' && <DeleteRecord kind="contact" id={dialog.id} onClose={close} />}
+      {dialog?.kind === 'delete' && <DeleteRecord kind="contact" id={dialog.id} onClose={close} onDeleted={deleted} />}
     </>
   )
 }

@@ -4,7 +4,7 @@ from sqlalchemy import Connection, func, or_, select
 
 from backend.errors import NotFound
 from backend.services.activities import select_with_names
-from backend.tables import activities, contacts, deals
+from backend.tables import SQLITE_MAX_INT, activities, contacts, deals
 
 a = activities
 DEFAULT_LIMIT = 30
@@ -13,7 +13,7 @@ DEFAULT_LIMIT = 30
 def _page(conn: Connection, condition, offset: int, limit: int) -> dict:
     total = conn.scalar(select(func.count()).select_from(a).where(condition)) or 0
     rows = conn.execute(
-        select_with_names().where(condition).order_by(a.c.occurred_at.desc(), a.c.id.desc()).offset(offset).limit(limit)
+        select_with_names().where(condition).order_by(a.c.occurred_at.desc(), a.c.id.desc()).offset(min(offset, SQLITE_MAX_INT)).limit(limit)
     ).mappings()
     return {"items": [dict(row) for row in rows], "total": total, "offset": offset, "limit": limit}
 

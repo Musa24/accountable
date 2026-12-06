@@ -96,9 +96,10 @@ def test_funnel_rows_by_furthest_stage_won_by_stage_now_and_only_deals_added_in_
     assert client.patch(f"/api/deals/{reopened['id']}", json={"stage": "won"}).status_code == 200
     assert client.patch(f"/api/deals/{reopened['id']}", json={"stage": "negotiation"}).status_code == 200
     make.deal(stage="lost", value=1_600)  # added as Lost: furthest stage New
-    # Added on December 31 last year, before the twelve months begin, and on January 1, the first day.
-    at(datetime(2025, 12, 31, 23, 0).astimezone(), lambda: make.deal(stage="won", value=3_200))
-    at(datetime(2026, 1, 1, 0, 30).astimezone(), lambda: make.deal(stage="qualified", value=6_400))
+    # Today is December 5, 2026, so the last 12 months start on December 5, 2025. Added late on
+    # December 4, 2025, the day before, and just after midnight on December 5, 2025, the first day.
+    at(datetime(2025, 12, 4, 23, 0).astimezone(), lambda: make.deal(stage="won", value=3_200))
+    at(datetime(2025, 12, 5, 0, 30).astimezone(), lambda: make.deal(stage="qualified", value=6_400))
 
     funnel = dashboard(client)["funnel"]
     rows = {row["stage"]: (row["count"], row["value"], row["share_of_previous"]) for row in funnel["rows"]}
@@ -109,6 +110,13 @@ def test_funnel_rows_by_furthest_stage_won_by_stage_now_and_only_deals_added_in_
     assert rows["negotiation"] == (2, 1_200, 86)  # 1,200 of 1,400 is 85.7%
     assert rows["won"] == (1, 400, 33)  # the reopened deal reached Won but isn't won now
     assert (funnel["value_added"], funnel["value_won"], funnel["won_share"]) == (9_500, 400, 4)
+
+
+def test_funnel_window_on_february_29_starts_on_february_28_the_year_before(client, make):
+    at(datetime(2027, 2, 27, 23, 0).astimezone(), lambda: make.deal(value=100))
+    at(datetime(2027, 2, 28, 0, 30).astimezone(), lambda: make.deal(value=200))
+    funnel = at(datetime(2028, 2, 29, 12, 0).astimezone(), lambda: dashboard(client)["funnel"])
+    assert (funnel["rows"][0]["count"], funnel["rows"][0]["value"]) == (1, 200)
 
 
 def test_funnel_shares_are_empty_with_nothing_added(client):

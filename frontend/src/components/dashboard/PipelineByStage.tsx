@@ -1,6 +1,7 @@
 import type { Dashboard } from '../../api/types.ts'
 import { money } from '../../lib/format.ts'
 import { STAGE_LABELS, STAGE_LOOK } from '../../lib/stages.ts'
+import { EmptyState } from '../ui/EmptyState.tsx'
 import { Panel } from '../ui/Panel.tsx'
 import { Count } from './Count.tsx'
 
@@ -12,6 +13,13 @@ type Props = { stages: Dashboard['pipeline_by_stage']; open: Dashboard['open_pip
  */
 export function PipelineByStage({ stages, open, className = '' }: Props) {
   const shown = stages.filter((stage) => stage.value > 0)
+  if (open.count === 0) {
+    return (
+      <Panel title="Open pipeline by stage" titleId="by-stage-title" className={`px-[26px] ${className}`}>
+        <EmptyState message="No open deals" />
+      </Panel>
+    )
+  }
   return (
     <Panel title="Open pipeline by stage" titleId="by-stage-title" className={`px-[26px] ${className}`}>
       <p className="text-[13px] text-muted">

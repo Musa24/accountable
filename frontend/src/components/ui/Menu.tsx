@@ -13,7 +13,7 @@ export function Menu({ trigger, items, label }: { trigger: ReactElement; items: 
           align="end"
           sideOffset={6}
           aria-label={label}
-          className="z-50 min-w-48 rounded-2xl bg-panel p-1.5 shadow-[0_8px_30px_rgb(7_59_76/0.16)]"
+          className="z-50 min-w-48 rounded-2xl bg-panel p-1.5 shadow-float"
         >
           {items.map((item) => (
             <DropdownMenu.Item

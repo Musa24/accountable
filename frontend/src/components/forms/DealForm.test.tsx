@@ -1,8 +1,9 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import type { Deal } from '../../api/types.ts'
 import { META, page, renderWithApi } from '../../test/render.tsx'
-import { DealFields } from './DealForm.tsx'
+import { DealFields, DealForm } from './DealForm.tsx'
 
 const NORTHWIND = { id: 1, label: 'Northwind Logistics' }
 const ANA = { id: 7, label: 'Ana Ruiz' }
@@ -104,4 +105,45 @@ it('shows the plain messages and focuses the first field with an error', async (
   expect(screen.getByText('Enter a whole number of dollars, 0 or more')).toBeInTheDocument()
   expect(screen.getByLabelText('Name')).toHaveFocus()
   expect(screen.getByLabelText('Name')).toHaveAttribute('aria-invalid', 'true')
+})
+
+describe('editing', () => {
+  const DEAL: Deal = {
+    id: 5,
+    name: 'Annual subscription, 40 seats',
+    organization_id: 1,
+    organization_name: 'Northwind Logistics',
+    contact_id: null,
+    contact_name: null,
+    stage: 'negotiation',
+    value: 48_000,
+    probability: 75,
+    expected_revenue: 36_000,
+    close_date: '2027-01-20',
+    late: false,
+    days_late: 0,
+    position: 1024,
+    furthest_stage: 'negotiation',
+    created_at: '2026-11-01T09:00:00Z',
+    updated_at: '2026-12-05T11:00:00Z',
+  }
+
+  it('starts from the deal as it is now, not an older copy in the cache', async () => {
+    // The deal was at Proposal when an earlier screen fetched it, and has since moved to Negotiation.
+    const older = { ...DEAL, stage: 'proposal', probability: 50, furthest_stage: 'proposal' }
+    renderWithApi(<DealForm id={5} onClose={vi.fn()} />, { ...answers, '/meta': META, '/deals/5': DEAL }, [
+      [['meta'], META],
+      [['deal', 5], older],
+    ])
+    expect(await screen.findByLabelText('Stage')).toHaveValue('negotiation')
+    expect(probability()).toHaveValue('75')
+  })
+
+  it("says so when the deal can't be loaded, with nothing to save", async () => {
+    // No answer for /deals/99: the fake API gives a 404, as for a deal deleted in another tab.
+    renderWithApi(<DealForm id={99} onClose={vi.fn()} />, { ...answers, '/meta': META })
+    expect(await screen.findByText('Not found')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Save/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
+  })
 })

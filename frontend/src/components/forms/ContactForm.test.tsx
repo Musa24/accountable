@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
 import type { ContactDetail } from '../../api/types.ts'
 import { page, renderWithApi } from '../../test/render.tsx'
-import { ContactFields } from './ContactForm.tsx'
+import { ContactFields, ContactForm } from './ContactForm.tsx'
 
 const ANA: ContactDetail = {
   id: 7,
@@ -61,4 +61,14 @@ it('uses the singular for one deal', async () => {
   expect(
     screen.getByText('Ana Ruiz is the main contact on 1 deal with Northwind Logistics. That deal will have no main contact.'),
   ).toBeInTheDocument()
+})
+
+it('warns from the contact as they are now, not an older copy in the cache', async () => {
+  // When an earlier screen fetched Ana she was no deal's main contact; she is now, on 2 deals.
+  renderWithApi(<ContactForm id={7} onClose={vi.fn()} />, { ...answers, '/contacts/7': ANA }, [
+    [['contact', 7], { ...ANA, deal_count: 0 }],
+  ])
+  await screen.findByLabelText('Organization (optional)')
+  await chooseOrganization(/Calder Manufacturing/)
+  expect(screen.getByText(WARNING)).toBeInTheDocument()
 })

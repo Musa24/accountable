@@ -3,11 +3,11 @@ from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import func, select
+from sqlalchemy import func, inspect, select
 
 from backend import stages
 from backend.db import make_engine
-from backend.main import create_app
+from backend.main import create_app, prepare_database
 from backend.seed import reset
 from backend.tables import activities, contacts, deals, organizations
 from backend.tests.conftest import TODAY
@@ -133,6 +133,36 @@ def test_start_up_seeds_a_new_database_and_leaves_an_existing_one_alone(tmp_path
         assert client.get("/api/organizations").json()["total"] == 0
     with TestClient(create_app(path)) as client:
         assert client.get("/api/organizations").json()["total"] == 0
+
+
+def test_a_first_start_that_stops_part_way_seeds_again_next_time(tmp_path, monkeypatch):
+    import backend.seed
+
+    load_sample = backend.seed.load_sample
+
+    def stops_part_way(conn):
+        load_sample(conn)
+        raise KeyboardInterrupt  # Ctrl+C while the sample data loads
+
+    engine = make_engine(tmp_path / "first.db")
+    monkeypatch.setattr(backend.seed, "load_sample", stops_part_way)
+    with pytest.raises(KeyboardInterrupt):
+        prepare_database(engine, seed_if_new=True)
+    monkeypatch.setattr(backend.seed, "load_sample", load_sample)
+    prepare_database(engine, seed_if_new=True)
+    assert 13 <= len(rows(engine, organizations)) <= 17
+    engine.dispose()
+
+
+def test_start_up_adds_an_index_an_older_database_is_missing(tmp_path):
+    engine = make_engine(tmp_path / "older.db")
+    prepare_database(engine, seed_if_new=False)
+    with engine.begin() as conn:
+        index = next(i for i in deals.indexes if i.name == "ix_deals_probability")
+        index.drop(conn)
+    prepare_database(engine, seed_if_new=False)
+    assert "ix_deals_probability" in {i["name"] for i in inspect(engine).get_indexes("deals")}
+    engine.dispose()
 
 
 def test_large_adds_up_to_the_targets(tmp_path):

@@ -1,21 +1,22 @@
-/**
- * What the two Recharts charts share. SVG attributes don't take CSS variables reliably,
- * so the colours are the theme's values from styles/index.css, written out.
- */
+/** What the two Recharts charts share. */
 
 import type { ReactNode } from 'react'
 
+/**
+ * The theme's colours from styles/index.css, so each is defined once (spec 5.2). Chrome reads
+ * var() in SVG attributes. Each is written out in full so Tailwind sees it's used and keeps it.
+ */
 export const CHART = {
-  ink: '#073b4c',
-  muted: '#456c79',
-  grid: '#e6ebed',
-  edge: '#9cb1b7',
-  green: '#06d6a0',
-  greenDark: '#047e5e',
+  ink: 'var(--color-ink)',
+  muted: 'var(--color-muted)',
+  grid: 'var(--color-grid)',
+  edge: 'var(--color-edge)',
+  green: 'var(--color-green)',
+  greenDark: 'var(--color-green-dark)',
   /** The fill under the revenue line: a flat wash, not a gradient. */
-  greenWash: 'rgb(6 214 160 / 0.14)',
-  lost: '#77939d',
-  panel: '#ffffff',
+  greenWash: 'var(--color-green-wash)',
+  lost: 'var(--color-lost)',
+  panel: 'var(--color-panel)',
 } as const
 
 export const TICK = {

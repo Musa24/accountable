@@ -177,6 +177,28 @@ test.describe('records with the keyboard', () => {
     await page.keyboard.press('Enter')
     await expect(toast(page, 'Organization deleted')).toBeVisible()
     await expect(rows(page, 'Organizations')).toHaveCount(0)
+    // Its row and the table have gone, so the focus goes to the search box rather than the top of the page.
+    await expect(box).toBeFocused()
+  })
+
+  test('after deleting a row with the keyboard, the focus goes to the table', async ({ page, request }) => {
+    const prefix = unique('Tabby Weavers')
+    await makeOrganization(request, { name: `${prefix} North` })
+    await makeOrganization(request, { name: `${prefix} South` })
+    await page.goto(`/organizations?q=${encodeURIComponent(prefix)}`)
+    await expect(rows(page, 'Organizations')).toHaveCount(2)
+
+    await tabTo(page, page.getByRole('button', { name: `Delete ${prefix} North` }))
+    await page.keyboard.press('Enter')
+    const confirm = page.getByRole('alertdialog', { name: 'Delete organization' })
+    await tabTo(page, confirm.getByRole('button', { name: 'Delete' }))
+    await page.keyboard.press('Enter')
+    await expect(toast(page, 'Organization deleted')).toBeVisible()
+    await expect(rows(page, 'Organizations')).toHaveCount(1)
+    await expect(table(page, 'Organizations')).toBeFocused()
+    // The next Tab carries on inside the table.
+    await page.keyboard.press('Tab')
+    expect(await table(page, 'Organizations').evaluate((element) => element.contains(document.activeElement))).toBe(true)
   })
 
   test('sort headings work with Enter', async ({ page }) => {

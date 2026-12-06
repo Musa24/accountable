@@ -94,6 +94,33 @@ test("editing the stage fills in probability, Won fills in today's date, and the
   await expect(row.getByText(shown(day), { exact: true })).toBeVisible()
 })
 
+test('the edit form starts from the deal as it is now, after it moved elsewhere', async ({ page, request }) => {
+  const org = await makeOrganization(request, { name: unique('Ivy Mills') })
+  const deal = await makeDeal(request, { name: unique('Loom sensors'), organization_id: org.id, stage: 'proposal' })
+
+  // Seen at Proposal, so the app has that copy; then it moves to Negotiation, as a drag on the board does.
+  await page.goto(`/deals/${deal.id}`)
+  await expect(page.getByRole('list', { name: 'Stages' }).locator('[aria-current="step"]')).toHaveText('Proposal')
+  await page.getByRole('link', { name: 'Deals', exact: true }).click()
+  const moved = await request.post(`/api/deals/${deal.id}/move`, { data: { stage: 'negotiation' } })
+  expect(moved.status()).toBe(200)
+
+  await search(page, 'deals', deal.name)
+  await page.getByRole('button', { name: `Edit ${deal.name}` }).click()
+  const edit = page.getByRole('dialog', { name: 'Edit deal' })
+  await expect(edit.getByLabel('Stage')).toHaveValue('negotiation')
+  await expect(edit.getByLabel('Probability of close (%)')).toHaveValue('75')
+
+  // Saving another field leaves the stage where it is, with no new stage-change entry.
+  await edit.getByLabel('Value (USD)').fill('12,000')
+  await edit.getByRole('button', { name: 'Save changes' }).click()
+  await expect(edit).toBeHidden()
+  const saved = await (await request.get(`/api/deals/${deal.id}`)).json()
+  expect([saved.stage, saved.value]).toEqual(['negotiation', 12000])
+  const timeline = await (await request.get(`/api/deals/${deal.id}/timeline`)).json()
+  expect(timeline.items.filter((entry: { type: string }) => entry.type === 'stage_change')).toHaveLength(1)
+})
+
 test('a late deal says Late and how many days late, in the table and on its page', async ({ page, request }) => {
   const day = await today(request)
   const org = await makeOrganization(request, { name: unique('Fern Studio') })

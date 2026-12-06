@@ -42,6 +42,10 @@
   --color-midnight-soft: #e3e9eb; /* secondary buttons */
   --color-green-wash: rgb(6 214 160 / 0.14); /* the fill under the revenue line */
 
+  /* Shadows, only on things that float above the page: menus, pickers and a card being dragged */
+  --shadow-float: 0 8px 30px color-mix(in srgb, var(--color-ink) 16%, transparent);
+  --shadow-lifted: 0 12px 32px color-mix(in srgb, var(--color-ink) 22%, transparent);
+
   /* Corners (spec 5.2) */
   --radius-panel: 20px;
   --radius-tile: 18px;
@@ -109,7 +113,7 @@
 
   .input:focus-visible {
     outline: 2px solid var(--color-cerulean);
-    outline-offset: 0;
+    outline-offset: 2px; /* 2px away, like every other focus ring (spec 5.5) */
     border-color: var(--color-cerulean);
   }
 

@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { useIndustries, useOrganization, useSaveOrganization } from '../../api/hooks.ts'
+import { freshRecord, useIndustries, useOrganization, useSaveOrganization } from '../../api/hooks.ts'
 import type { Organization, OrganizationInput } from '../../api/types.ts'
 import { type OrganizationValues, organizationSchema } from '../../lib/schemas.ts'
 import { Field } from '../ui/Field.tsx'
@@ -19,7 +19,8 @@ const FIELDS = ['name', 'website', 'industry', 'notes'] as const
 
 export function OrganizationForm({ id, onClose, onSaved }: Props) {
   const record = useOrganization(id ?? 0, id !== undefined)
-  if (id !== undefined && !record.data) {
+  const initial = freshRecord(record)
+  if (id !== undefined && !initial) {
     return (
       <FormDialog
         title="Edit organization"
@@ -30,7 +31,7 @@ export function OrganizationForm({ id, onClose, onSaved }: Props) {
       />
     )
   }
-  return <OrganizationFields initial={record.data} onClose={onClose} onSaved={onSaved} />
+  return <OrganizationFields initial={initial} onClose={onClose} onSaved={onSaved} />
 }
 
 function OrganizationFields({ initial, onClose, onSaved }: Omit<Props, 'id'> & { initial?: Organization }) {

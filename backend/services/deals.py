@@ -1,7 +1,8 @@
 """Deals: list, read, add, change and move.
 
-Every route that sets or changes a stage goes through apply_stage_change, so the
-rules in spec 3.1 to 3.4 hold the same way for the form, the menu and the board.
+Every route that sets or changes a stage takes its values from arriving_at, so the rules
+in spec 3.1 to 3.4 hold the same way for adding a deal, the form, the menu and the board.
+Changing a stage goes through apply_stage_change, which also writes the stage-change entry.
 """
 
 from datetime import date, timedelta
@@ -188,6 +189,43 @@ def _place(conn: Connection, stage: str, moving_id: int, before_id: int | None) 
 # Stage changes
 
 
+def default_close_date() -> date:
+    """A new deal's close date when none is given: 30 days from today (spec 2.3)."""
+    return clock.today() + timedelta(days=NEW_DEAL_DAYS)
+
+
+def arriving_at(
+    conn: Connection,
+    stage: str,
+    *,
+    probability: int | None,
+    close_date: date | None,
+    open_close_date: date,
+    furthest_before: str,
+    position: float | None = None,
+) -> dict:
+    """The values a deal takes when it arrives at a stage, by being added or moved (spec 3.1 to 3.4).
+
+    - Probability: Won 100 and Lost 0 always; otherwise the one sent, or the stage's usual one.
+    - Close date: the one sent; otherwise today for Won or Lost, and open_close_date for an open stage.
+    - Furthest stage: raised from furthest_before if the new stage is further (Lost never raises it).
+    - Position: the one given, or the top of the stage's column.
+    """
+    if not stages.is_open(stage) or probability is None:
+        probability = stages.usual_probability(stage)
+    if close_date is None:
+        close_date = open_close_date if stages.is_open(stage) else clock.today()
+    if position is None:
+        position = _top_position(conn, stage)
+    return {
+        "stage": stage,
+        "probability": probability,
+        "close_date": close_date,
+        "furthest_stage": stages.furthest(furthest_before, stage),
+        "position": position,
+    }
+
+
 def apply_stage_change(
     conn: Connection,
     deal: Row,
@@ -198,35 +236,19 @@ def apply_stage_change(
     position: float | None = None,
     other_values: dict | None = None,
 ) -> None:
-    """Move a deal to another stage with every rule in spec 3.1 to 3.4.
-
-    - Probability: Won 100 and Lost 0 always; otherwise the one sent, or the stage's usual one.
-    - Close date: the one sent; otherwise today for Won or Lost, and kept for an open stage.
-    - Furthest stage: raised if the new stage is further (Lost never raises it).
-    - Position: the one given, or the top of the new column.
-    - A stage-change entry from the old stage to the new one.
-    """
+    """Move a deal to another stage with every rule in arriving_at, and write a stage-change entry
+    from the old stage to the new one. An open stage keeps the deal's close date unless one is sent."""
     old_stage = deal.stage
-    if not stages.is_open(new_stage):
-        probability = stages.usual_probability(new_stage)
-    elif probability is None:
-        probability = stages.usual_probability(new_stage)
-    if close_date is None:
-        close_date = deal.close_date if stages.is_open(new_stage) else clock.today()
-    if position is None:
-        position = _top_position(conn, new_stage)
-    conn.execute(
-        update(d)
-        .where(d.c.id == deal.id)
-        .values(
-            **(other_values or {}),
-            stage=new_stage,
-            probability=probability,
-            close_date=close_date,
-            furthest_stage=stages.furthest(deal.furthest_stage, new_stage),
-            position=position,
-        )
+    values = arriving_at(
+        conn,
+        new_stage,
+        probability=probability,
+        close_date=close_date,
+        open_close_date=deal.close_date,
+        furthest_before=deal.furthest_stage,
+        position=position,
     )
+    conn.execute(update(d).where(d.c.id == deal.id).values(**(other_values or {}), **values))
     conn.execute(
         insert(activities).values(
             type="stage_change",
@@ -240,26 +262,23 @@ def apply_stage_change(
 
 
 def create_deal(conn: Connection, data: dict) -> dict:
+    """Add a deal at the top of its column. Adding isn't a stage change, so it writes no entry."""
     _check_links(conn, data["organization_id"], data.get("contact_id"))
-    stage = data.get("stage") or "new"
-    probability = data.get("probability")
-    if not stages.is_open(stage) or probability is None:
-        probability = stages.usual_probability(stage)
-    close_date = data.get("close_date")
-    if close_date is None:
-        today = clock.today()
-        close_date = today if not stages.is_open(stage) else today + timedelta(days=NEW_DEAL_DAYS)
+    values = arriving_at(
+        conn,
+        data.get("stage") or "new",
+        probability=data.get("probability"),
+        close_date=data.get("close_date"),
+        open_close_date=default_close_date(),
+        furthest_before="new",
+    )
     new_id = conn.execute(
         insert(d).values(
             name=data["name"],
             organization_id=data["organization_id"],
             contact_id=data.get("contact_id"),
-            stage=stage,
             value=data["value"],
-            probability=probability,
-            close_date=close_date,
-            furthest_stage=stages.furthest("new", stage),
-            position=_top_position(conn, stage),
+            **values,
         )
     ).inserted_primary_key[0]
     return get_deal(conn, new_id)

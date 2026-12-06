@@ -1,7 +1,7 @@
 """The dashboard (spec 4.3): figures, charts, the funnel, follow-ups and recent activity.
 
-Every figure covers the same twelve calendar months, this month included: the charts by
-close date, and the funnel by the date each deal was added (plan 3.2).
+The charts cover the last twelve calendar months, this month included, by close date. The funnel
+covers deals added in the last 12 months, from this date a year ago, by created_at (plan 3.2).
 """
 
 from datetime import date, datetime, time, timedelta
@@ -23,6 +23,14 @@ RECENT = 10
 def _add_months(first_of_month: date, n: int) -> date:
     years, month = divmod(first_of_month.month - 1 + n, 12)
     return date(first_of_month.year + years, month + 1, 1)
+
+
+def _a_year_before(day: date) -> date:
+    """The same date a year earlier; February 29 becomes February 28."""
+    try:
+        return day.replace(year=day.year - 1)
+    except ValueError:
+        return day.replace(year=day.year - 1, day=28)
 
 
 def _expected(weighted: int) -> int:
@@ -149,7 +157,8 @@ def dashboard(conn: Connection) -> dict:
     this_month = today.replace(day=1)
     first = _add_months(this_month, -(MONTHS - 1))
     end = _add_months(this_month, 1)
-    since = datetime.combine(first, time.min).astimezone()
+    # From midnight on this date a year ago, on this computer.
+    since = datetime.combine(_a_year_before(today), time.min).astimezone()
 
     months = _months(conn, first, end)
     open_stages = _open_stages(conn, today)

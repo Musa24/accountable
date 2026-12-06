@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { FileText, Mail, Phone } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { type FieldErrors, type UseFormRegister, useForm } from 'react-hook-form'
 import type { z } from 'zod'
 import { useSaveActivity } from '../../api/hooks.ts'
@@ -39,7 +39,7 @@ function ActivityFields({ idPrefix, register, errors, done }: FieldsProps) {
             return (
               <label
                 key={type}
-                className="flex cursor-pointer items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-[13px] font-semibold text-muted hover:text-ink has-checked:bg-panel has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-cerulean"
+                className="flex cursor-pointer items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-[13px] font-semibold text-muted hover:text-ink has-checked:bg-panel has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-cerulean"
               >
                 <input type="radio" value={type} className="sr-only" {...register('type')} />
                 <Icon size={15} aria-hidden="true" />
@@ -91,6 +91,9 @@ function blank(): ActivityValues {
   return { type: 'note', description: '', occurred_at: localInput(new Date()), follow_up_date: '', done: false }
 }
 
+/** How often "When" catches up with the clock while it's left alone. */
+const NOW_EVERY_MS = 30_000
+
 /** At the top of a timeline: log a note, call or email on this contact or deal. */
 export function ActivityForm({ on }: { on: { contact_id: number } | { deal_id: number } }) {
   const toast = useToast()
@@ -101,11 +104,24 @@ export function ActivityForm({ on }: { on: { contact_id: number } | { deal_id: n
     handleSubmit,
     setError,
     reset,
+    setValue,
+    getFieldState,
     formState: { errors },
   } = useForm<ActivityValues, unknown, ActivityOutput>({ resolver: zodResolver(activitySchema), defaultValues: blank() })
 
-  const submit = handleSubmit(async (input) => {
+  // "When" is now by default (spec 2.4), and the page may have been open a while: until the
+  // salesperson changes it, it keeps up with the clock, and saving uses the moment of saving.
+  const whenLeftAlone = () => !getFieldState('occurred_at').isDirty
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (!getFieldState('occurred_at').isDirty) setValue('occurred_at', localInput(new Date()))
+    }, NOW_EVERY_MS)
+    return () => clearInterval(timer)
+  }, [getFieldState, setValue])
+
+  const submit = handleSubmit(async (parsed) => {
     setProblem(null)
+    const input = whenLeftAlone() ? { ...parsed, occurred_at: new Date().toISOString() } : parsed
     try {
       await save.mutateAsync({ input: { ...input, ...on } })
       toast(`${ACTIVITY_LABELS[input.type]} logged`)

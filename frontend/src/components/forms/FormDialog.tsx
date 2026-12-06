@@ -57,6 +57,21 @@ export function FormDialog({
           <Skeleton className="h-16" />
           <Skeleton className="h-16" />
         </div>
+      ) : !onSubmit ? (
+        // The record couldn't be loaded, so there's nothing to save: the problem, and a way out.
+        // Without this, a Save button would submit the bare form and reload the page.
+        <div className="grid gap-4">
+          {error && (
+            <p role="alert" className="rounded-input bg-raspberry-tint px-3 py-2 text-[13px] font-medium text-ink">
+              {error}
+            </p>
+          )}
+          <div className="mt-2 flex justify-end">
+            <Button variant="secondary" onClick={close}>
+              Cancel
+            </Button>
+          </div>
+        </div>
       ) : (
         <form noValidate onSubmit={onSubmit} className="grid gap-4">
           {children}

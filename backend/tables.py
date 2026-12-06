@@ -23,6 +23,9 @@ from sqlalchemy.types import TypeDecorator
 
 from backend import clock
 
+# The largest whole number SQLite stores, so no id is bigger.
+SQLITE_MAX_INT = 2**63 - 1
+
 
 class UTCDateTime(TypeDecorator):
     """Stores timestamps in UTC and gives them back timezone-aware."""
@@ -110,6 +113,7 @@ deals = Table(
     Index("ix_deals_close_date", "close_date"),
     Index("ix_deals_name", "name"),
     Index("ix_deals_value", "value"),
+    Index("ix_deals_probability", "probability"),
     Index("ix_deals_created_at", "created_at"),
 )
 

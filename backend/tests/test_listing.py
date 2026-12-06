@@ -46,6 +46,15 @@ def test_deal_search_covers_name_organization_and_main_contact(client, make):
     assert names(get(client, "/api/deals", q="ruiz")) == ["Renewal 2027"]
 
 
+def test_search_ignores_case_for_accented_letters_too(client, make):
+    make.org(name="Örebro Logistik")
+    make.contact(name="Émile Dubois")
+    assert names(get(client, "/api/organizations", q="örebro")) == ["Örebro Logistik"]
+    assert names(get(client, "/api/organizations", q="ÖREBRO")) == ["Örebro Logistik"]
+    assert names(get(client, "/api/contacts", q="émile")) == ["Émile Dubois"]
+    assert names(get(client, "/api/contacts", q="DUBOIS")) == ["Émile Dubois"]
+
+
 def test_percent_and_underscore_are_taken_literally(client, make):
     make.org(name="100% Growth")
     make.org(name="1000 Growth")
@@ -184,3 +193,59 @@ def test_a_deal_in_the_list_says_how_late_it_is(client, make):
 @pytest.mark.parametrize("path", ["/api/organizations/999", "/api/contacts/999", "/api/deals/999"])
 def test_a_missing_record_gets_a_404(client, path):
     assert client.get(path).status_code == 404
+
+
+# Whole numbers bigger than SQLite can store
+
+TOO_BIG = 10**20
+
+
+@pytest.mark.parametrize(
+    "method, path",
+    [
+        ("GET", "/api/organizations/{id}"),
+        ("GET", "/api/contacts/{id}"),
+        ("GET", "/api/deals/{id}"),
+        ("GET", "/api/deals/{id}/timeline"),
+        ("GET", "/api/contacts/{id}/delete-preview"),
+        ("PATCH", "/api/organizations/{id}"),
+        ("PATCH", "/api/activities/{id}"),
+        ("DELETE", "/api/deals/{id}"),
+        ("GET", "/api/deals/abc"),
+    ],
+)
+def test_an_id_that_cant_belong_to_a_record_gets_a_404(client, method, path):
+    response = client.request(method, path.format(id=TOO_BIG), json={})
+    assert response.status_code == 404, response.text
+    assert response.json()["error"].endswith("not found")
+
+
+@pytest.mark.parametrize(
+    "path, body, field",
+    [
+        ("/api/deals", {"name": "D", "organization_id": TOO_BIG, "value": 1}, "organization_id"),
+        ("/api/contacts", {"name": "C", "organization_id": TOO_BIG}, "organization_id"),
+        (
+            "/api/activities",
+            {"type": "note", "deal_id": TOO_BIG, "description": "Called", "occurred_at": "2026-12-05T12:00"},
+            "deal_id",
+        ),
+    ],
+)
+def test_a_body_id_that_cant_belong_to_a_record_gets_a_422(client, path, body, field):
+    response = client.post(path, json=body)
+    assert response.status_code == 422, response.text
+    assert field in response.json()["errors"]
+
+
+def test_a_filter_id_that_cant_belong_to_a_record_gets_a_422(client):
+    response = client.get("/api/deals", params={"organization_id": TOO_BIG})
+    assert response.status_code == 422, response.text
+    assert "organization_id" in response.json()["errors"]
+
+
+def test_a_page_or_offset_far_past_the_end_is_empty(client, make):
+    deal = make.deal()
+    body = get(client, "/api/deals", page=TOO_BIG)
+    assert body["items"] == [] and body["total"] == 1
+    assert get(client, f"/api/deals/{deal['id']}/timeline", offset=TOO_BIG)["items"] == []

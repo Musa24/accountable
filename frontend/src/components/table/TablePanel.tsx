@@ -69,7 +69,8 @@ export function TablePanel<T extends { id: number }>({
     )
 
   return (
-    <>
+    // `contents` adds no box; the attribute lets a row's dialog find this table and its search box (RowActions).
+    <div className="contents" data-table-area>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <SearchBox
           value={state.q}
@@ -90,6 +91,6 @@ export function TablePanel<T extends { id: number }>({
           onPageSize={(pageSize) => change({ pageSize })}
         />
       )}
-    </>
+    </div>
   )
 }

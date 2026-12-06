@@ -1,6 +1,7 @@
 import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { type Month, monthLong, monthName, monthShort, revenueSummary, revenueTotal } from '../../lib/dashboard.ts'
 import { money, shortMoney } from '../../lib/format.ts'
+import { EmptyState } from '../ui/EmptyState.tsx'
 import { Panel } from '../ui/Panel.tsx'
 import { CHART, ChartTip, TICK } from './chartParts.tsx'
 
@@ -69,54 +70,58 @@ export function RevenueChart({ months, className = '' }: { months: Month[]; clas
         {revenueSummary(months)}
       </p>
       <div className="h-[255px]">
-        <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart
-            data={data}
-            margin={{ top: 26, right: 24, bottom: 0, left: 0 }}
-            title="Revenue won by month"
-            aria-describedby="revenue-summary"
-          >
-            <CartesianGrid vertical={false} stroke={CHART.grid} />
-            <XAxis dataKey="label" axisLine={false} tickLine={false} tick={TICK} tickMargin={10} interval={0} />
-            <YAxis
-              tickFormatter={(v: number) => (v ? shortMoney(v) : '$0')}
-              axisLine={false}
-              tickLine={false}
-              tick={TICK}
-              width={56}
-            />
-            <Tooltip
-              cursor={{ stroke: CHART.edge }}
-              isAnimationActive={false}
-              content={({ active, payload }) => {
-                const point = payload?.[0]?.payload as Point | undefined
-                if (!active || !point) return null
-                const soFar = point.month === months[last].month
-                return <ChartTip title={monthLong(point.month)} lines={[`${money(point.value)} won${soFar ? ' so far' : ''}`]} />
-              }}
-            />
-            <Area dataKey="value" stroke="none" fill={CHART.greenWash} fillOpacity={1} activeDot={false} isAnimationActive={false} />
-            <Line
-              dataKey="full"
-              stroke={CHART.greenDark}
-              strokeWidth={2}
-              dot={dot}
-              activeDot={{ r: 5, fill: CHART.greenDark, stroke: CHART.panel, strokeWidth: 2 }}
-              label={note(money(data[top].value), 'middle', -14)}
-              isAnimationActive={false}
-            />
-            <Line
-              dataKey="partial"
-              stroke={CHART.greenDark}
-              strokeWidth={2}
-              strokeDasharray="4 4"
-              dot={hollowDot}
-              activeDot={{ r: 5, fill: CHART.panel, stroke: CHART.greenDark, strokeWidth: 2 }}
-              label={note(`${money(data[last].value)} so far`, 'end', 24)}
-              isAnimationActive={false}
-            />
-          </ComposedChart>
-        </ResponsiveContainer>
+        {revenueTotal(months) === 0 ? (
+          <EmptyState message="No deals won in the last 12 months" className="h-full justify-center" />
+        ) : (
+          <ResponsiveContainer width="100%" height="100%">
+            <ComposedChart
+              data={data}
+              margin={{ top: 26, right: 24, bottom: 0, left: 0 }}
+              title="Revenue won by month"
+              aria-describedby="revenue-summary"
+            >
+              <CartesianGrid vertical={false} stroke={CHART.grid} />
+              <XAxis dataKey="label" axisLine={false} tickLine={false} tick={TICK} tickMargin={10} interval={0} />
+              <YAxis
+                tickFormatter={(v: number) => (v ? shortMoney(v) : '$0')}
+                axisLine={false}
+                tickLine={false}
+                tick={TICK}
+                width={56}
+              />
+              <Tooltip
+                cursor={{ stroke: CHART.edge }}
+                isAnimationActive={false}
+                content={({ active, payload }) => {
+                  const point = payload?.[0]?.payload as Point | undefined
+                  if (!active || !point) return null
+                  const soFar = point.month === months[last].month
+                  return <ChartTip title={monthLong(point.month)} lines={[`${money(point.value)} won${soFar ? ' so far' : ''}`]} />
+                }}
+              />
+              <Area dataKey="value" stroke="none" fill={CHART.greenWash} fillOpacity={1} activeDot={false} isAnimationActive={false} />
+              <Line
+                dataKey="full"
+                stroke={CHART.greenDark}
+                strokeWidth={2}
+                dot={dot}
+                activeDot={{ r: 5, fill: CHART.greenDark, stroke: CHART.panel, strokeWidth: 2 }}
+                label={note(money(data[top].value), 'middle', -14)}
+                isAnimationActive={false}
+              />
+              <Line
+                dataKey="partial"
+                stroke={CHART.greenDark}
+                strokeWidth={2}
+                strokeDasharray="4 4"
+                dot={hollowDot}
+                activeDot={{ r: 5, fill: CHART.panel, stroke: CHART.greenDark, strokeWidth: 2 }}
+                label={note(`${money(data[last].value)} so far`, 'end', 24)}
+                isAnimationActive={false}
+              />
+            </ComposedChart>
+          </ResponsiveContainer>
+        )}
       </div>
     </Panel>
   )

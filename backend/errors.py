@@ -1,7 +1,7 @@
 """Errors the services raise, and the handlers that turn them into plain answers.
 
 422 {"errors": {"name": "Enter a name"}}   a field is wrong
-404 {"error": "Deal not found"}            a record is missing
+404 {"error": "Deal not found"}            a record is missing, or the address's id can't name one
 409 {"error": "..."}                       an action is refused
 """
 
@@ -76,10 +76,26 @@ def validation_errors(errors: list[dict]) -> dict[str, str]:
     return result
 
 
+RECORD_NAMES = {"organization_id": "Organization", "contact_id": "Contact", "deal_id": "Deal", "activity_id": "Activity"}
+
+
+def _bad_address(errors: list[dict]) -> str | None:
+    """The record an address names, such as /api/deals/abc, when its id can't belong to one."""
+    for error in errors:
+        loc = tuple(error.get("loc", ()))
+        if loc and loc[0] == "path":
+            return RECORD_NAMES.get(_field_of(loc), "Record")
+    return None
+
+
 def install(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def _invalid(_request: Request, exc: RequestValidationError) -> JSONResponse:
-        return JSONResponse(status_code=422, content={"errors": validation_errors(list(exc.errors()))})
+        errors = list(exc.errors())
+        what = _bad_address(errors)
+        if what is not None:
+            return JSONResponse(status_code=404, content={"error": NotFound(what).message})
+        return JSONResponse(status_code=422, content={"errors": validation_errors(errors)})
 
     @app.exception_handler(FieldErrors)
     async def _fields(_request: Request, exc: FieldErrors) -> JSONResponse:

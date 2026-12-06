@@ -5,7 +5,8 @@ export type Status = 'lead' | 'qualified' | 'customer'
 export type ActivityType = 'note' | 'call' | 'email' | 'stage_change'
 
 export type StageInfo = { key: StageKey; label: string; open: boolean; probability: number }
-export type Meta = { today: string; stages: StageInfo[] }
+/** default_close_date: a new deal's close date when none is chosen (30 days from today). */
+export type Meta = { today: string; default_close_date: string; stages: StageInfo[] }
 
 export type Page<T> = { items: T[]; total: number; page: number; page_size: number }
 

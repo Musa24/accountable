@@ -5,10 +5,11 @@ from dataclasses import dataclass
 from typing import Any
 
 from fastapi import Query
-from sqlalchemy import Connection, FromClause, Select, func, or_, select
+from sqlalchemy import Connection, FromClause, Select, String, func, or_, select
 from sqlalchemy.sql.elements import ColumnElement
 
 from backend.errors import FieldErrors
+from backend.tables import SQLITE_MAX_INT
 
 PAGE_SIZES = (25, 50, 100)
 
@@ -38,10 +39,15 @@ def list_params(
 
 
 def search_condition(columns: Sequence[ColumnElement], q: str | None) -> ColumnElement | None:
-    """Any listed column contains the search, ignoring case. % and _ are taken literally."""
+    """Any listed column contains the search, ignoring case. % and _ are taken literally.
+
+    Both sides go through casefold (db.py), because SQLite's own lower() only changes A to Z,
+    so "örebro" wouldn't find "Örebro".
+    """
     if not q:
         return None
-    return or_(*[column.icontains(q, autoescape=True) for column in columns])
+    folded = q.casefold()
+    return or_(*[func.casefold(column, type_=String).contains(folded, autoescape=True) for column in columns])
 
 
 def run_list(
@@ -77,7 +83,8 @@ def run_list(
         select_stmt.where(*where)
         .order_by(*ordering)
         .limit(params.page_size)
-        .offset((params.page - 1) * params.page_size)
+        # A page far past the end finds nothing, as any page past the end does, without overflowing SQLite.
+        .offset(min((params.page - 1) * params.page_size, SQLITE_MAX_INT))
     )
     items = [to_item(row) for row in conn.execute(stmt).mappings()]
     return {"items": items, "total": total, "page": params.page, "page_size": params.page_size}
