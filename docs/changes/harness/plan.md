@@ -46,3 +46,22 @@ The hooks, each tested for real:
 - **Pre-commit**, with real commits on a throwaway branch in a separate worktree: badly formatted TypeScript and Python were committed formatted, with nothing left over; an unused variable and an unused import were stopped by ESLint and ruff; a string in a number was stopped by tsc and ty; a made-up GitHub token was stopped by gitleaks, which named the file, line and rule; a partly staged file had only its staged half formatted and committed; a docs-only commit ran only types and gitleaks. No test ran. Each commit took 3 to 7 seconds.
 - **Stop**: with a badly formatted file, an unused import and a failing pytest test, the hook blocked with `prettier, ruff, backend` and each one's errors. With `stop_hook_active` it exited at once with nothing. On a passing tree it allowed the stop and saved the fingerprint, and a second run skipped in under a second. The fingerprint changes when a file is added or edited, and not when ignored files such as `.coverage` or the database change. Then live in a Claude Code session: a deliberate failure at the end of a turn came back to Claude once, and the next stop went through.
 - **`.env`**: 23 tool calls run through the script, each with the expected answer (Write, Edit, MultiEdit, NotebookEdit, links to a `.env` that exists and one that doesn't, and Bash reads, appends, `sed -i`, `cp`, `rm` and a Python one-liner denied; `.env.example`, `.envrc`, `prod.env`, a link to another file and ordinary commands allowed). Then live in a Claude Code session: a Write to a `.env` and a shell append to one were both denied.
+
+## CI
+
+`.github/workflows/ci.yml`: one job, `check`, on every push to any branch (`branches: ['**']`, so tags don't run it), on `ubuntu-latest`, with read-only access to the repo and a 30-minute limit.
+
+| Step | Does |
+| ---- | ---- |
+| Checkout | `actions/checkout@v7` with `fetch-depth: 0`, so gitleaks sees the whole history |
+| Install gitleaks | Downloads gitleaks 8.30.1 for Linux from its GitHub release and checks it against the SHA-256 written in the workflow before installing it |
+| Scan for secrets | `gitleaks dir` and `gitleaks git` with `--redact --verbose`, before anything else is installed: a finding fails the run and names the file, line and rule, the secret itself hidden. `.gitleaks.toml` is picked up as it is locally |
+| Node | `actions/setup-node@v7`, Node 26 (the LTS in `docs/TECH_STACK.md`), npm cache |
+| uv | `astral-sh/setup-uv@v10.4.2`: setup-uv has no major version tags, so it's pinned to its latest release. No uv version is given and `pyproject.toml` sets none, so it installs the latest uv. uv installs Python 3.12 from `.python-version` |
+| Install dependencies | `npm ci`, then `uv sync --locked`, which fails if `uv.lock` is out of date |
+| Check | `npm run check`. Playwright uses the Google Chrome already on the runner (`channel: 'chrome'`), so nothing installs a browser |
+| Upload the Playwright report | Only when the check step failed: `playwright-report/` as the `playwright-report` artifact, kept 14 days |
+
+- The Playwright config had only the `list` reporter, so there was no report to upload. With `CI` set (GitHub sets it), it also writes the HTML report, which carries the trace of each failed test. Local runs are unchanged and keep their traces in `test-results/`.
+- `CI` also turns on `forbidOnly`, so a `test.only` left in fails the run, and stops lefthook's postinstall from installing the git hook on the runner.
+- gitleaks runs again inside `npm run check`. That costs a few seconds and keeps `npm run check` the same everywhere.

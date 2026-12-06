@@ -31,6 +31,8 @@ Run `npm run check` before you call a piece of work done. It runs every check on
 6. `frontend`: type check and Vitest, with at least 80% coverage (`npm run test:frontend`)
 7. `e2e`: Playwright in Chrome (`npm run test:e2e`), which starts its own servers on ports 8100 and 5180 with its own database
 
+GitHub Actions (`.github/workflows/ci.yml`) runs gitleaks, then `npm run check`, on every push. When it fails, the run's `playwright-report` artifact holds the HTML report with each failed test's trace.
+
 `npm run check:quick` runs all but `e2e`. `npm test` runs the last three. `npm run format` fixes the formatting. Fix what a check finds: don't weaken a rule, skip it in a comment or lower a threshold. If a rule doesn't suit the project, ask first.
 
 The table at the end gives each check's exit code. A failed Playwright test keeps its trace in `test-results/`: read it before changing code. `speed.spec.ts` has time limits and fails on a busy machine. If it does, close other apps and rerun it with `npx playwright test --project=speed --no-deps`.

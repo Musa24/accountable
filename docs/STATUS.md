@@ -153,7 +153,12 @@ The data lives in `data/accountable.db`. The tests use their own database (`data
   - **Claude Code, `.env`** (`.claude/hooks/protect-env.mjs`): denies any file edit to `.env` and any shell command that names it.
   - The hook scripts are in Prettier's and ESLint's scope.
 
+- **Harness, CI:** `.github/workflows/ci.yml` runs one job, `check`, on every push to any branch: it installs gitleaks (checked against a pinned SHA-256) and scans the files and history first, then installs Node 26 and the latest uv and runs `npm run check` with the runner's Google Chrome. If the checks fail, it uploads `playwright-report/`. No secrets. `playwright.config.ts` now also writes the HTML report when `CI` is set; local runs are unchanged. Details in `docs/changes/harness/plan.md`.
+  - Checked locally: Prettier parses and passes the workflow; tsc and ESLint pass on the config; one e2e spec run with `CI=1` wrote `playwright-report/index.html`, and without `CI` wrote nothing. The workflow hasn't run on GitHub yet.
+
 ## Next
+
+- **The first CI run:** push the branch to a GitHub repo you can push to and watch the `check` job. `speed.spec.ts` has time limits and hasn't run on GitHub's runner yet.
 
 - **By hand, once it's committed:** the walkthrough in section 4.4 of `docs/changes/mvp/plan.md` on a real clone, in your own Chrome with the console open.
 - **`speed.spec.ts` depends on how much memory is free.** On this 8 GB Mac it fails while other apps hold most of the memory and it swaps: a different table step each time, with the time in the browser or in the first request after the backend sat idle, not in the queries. If it fails, close other apps and run `npx playwright test --project=speed --no-deps` before changing code.

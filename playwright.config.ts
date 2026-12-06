@@ -8,7 +8,8 @@ export default defineConfig({
   workers: 1,
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
-  reporter: [['list']],
+  // CI also writes an HTML report, with the traces of failed tests, to playwright-report/ for the run to upload.
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
   // A guard against a hung test, not a speed check (speed.spec.ts does that). The dev server loads each
   // module on its own, about 230 requests a page, and on a busy machine a page load took 10 s, so a test
   // with two page loads ran past 30 s.

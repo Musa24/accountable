@@ -1,0 +1,62 @@
+# Runs every check on every push to any branch. gitleaks goes first, so a leaked secret fails the run
+# before anything else is installed. Uses no secrets.
+name: CI
+
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # gitleaks scans the whole git history, not just the last commit.
+          fetch-depth: 0
+
+      - name: Install gitleaks
+        env:
+          VERSION: 8.30.1
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          archive="gitleaks_${VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/${archive}"
+          echo "${SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
+          sudo install "$RUNNER_TEMP/gitleaks" /usr/local/bin/gitleaks
+
+      - name: Scan for secrets
+        run: |
+          gitleaks dir --no-banner --redact --verbose .
+          gitleaks git --no-banner --redact --verbose .
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      # No version given: setup-uv installs the latest uv.
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          uv sync --locked
+
+      # Playwright uses the Google Chrome already on the runner (channel: 'chrome').
+      - name: Check
+        id: check
+        run: npm run check
+
+      - name: Upload the Playwright report
+        if: failure() && steps.check.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
