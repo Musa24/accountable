@@ -39,14 +39,14 @@ The data lives in `data/accountable.db`. The tests use their own database (`data
 
 ## Done
 
-- **Plan:** `docs/intent.md` updated after the interview. It now covers what deleting does to linked records, which links are required, stage probabilities, close dates on won and lost deals, which timelines an activity shows in, the follow-up window, sample data, scale, setup, browsers and keyboard use.
+- **Plan:** `docs/intent.md` (now `docs/changes/mvp/intent.md`) updated after the interview. It now covers what deleting does to linked records, which links are required, stage probabilities, close dates on won and lost deals, which timelines an activity shows in, the follow-up window, sample data, scale, setup, browsers and keyboard use.
 - **Design, spec:** `docs/spec.md` written: rules, screens, visual design from the brand skill, architecture, API, sample data, commands and testing. All 8 concerns at its top are agreed.
 - **Design, mockups:** three mockups of the dashboard and pipeline in `docs/mockups/`, each an HTML file with a screenshot of each screen beside it. They share the same sample figures (`shared.js`) and bundled fonts (`fonts/`), so they work offline.
   - A, Midnight (`a-midnight.html`): a Midnight sidebar, roomy white panels and large figures.
   - B, Compact (`b-compact.html`): a white sidebar and denser panels; the whole dashboard fits on one screen.
   - C, Stage colours (`c-stages.html`): a large sales funnel leads the dashboard, with bold figure tiles and solid stage-colour headings on the pipeline.
 - **Design, chosen mockup:** C, Stage colours. `docs/spec.md` records the choice and what C brings in section 5.6, and sections 4.1, 4.3, 4.7, 5.2 and 5.5 now describe its layout, sidebar, pipeline headings, corners and buttons.
-- **Build, plan:** `docs/plan.md` written: the files that change, nine phases of work (skeleton, backend rules, sample data, frontend foundation, tables and forms, pipeline, timelines, dashboard, finishing), the risks with what we do about each, the gaps in the spec and what the plan decides for them, and the proof (pytest, Vitest and Playwright tests, a walkthrough by hand, and which tests prove each success criterion).
+- **Build, plan:** `docs/plan.md` (now `docs/changes/mvp/plan.md`) written: the files that change, nine phases of work (skeleton, backend rules, sample data, frontend foundation, tables and forms, pipeline, timelines, dashboard, finishing), the risks with what we do about each, the gaps in the spec and what the plan decides for them, and the proof (pytest, Vitest and Playwright tests, a walkthrough by hand, and which tests prove each success criterion).
 
 ### Build progress
 
@@ -133,7 +133,9 @@ The data lives in `data/accountable.db`. The tests use their own database (`data
   - **Smaller mismatches with the spec and plan:** adding a deal and changing its stage now share one function for the stage rules (`arriving_at` in `services/deals.py`). The chart colours and the menu, picker and dragged-card shadows come from the CSS variables. The deal form takes a new deal's close date from `GET /api/meta` (`default_close_date`; spec 7.4 updated), not its own copy of the 30 days. Inputs' focus ring sits 2px away like the rest. `deals.probability` has an index. A website is a link only if it starts with `http://` or `https://`.
   - Tests: 225 pytest, 89 Vitest, 71 Playwright (66 in `app`, 5 in `speed`).
 
+- **Harness, docs reorganized:** `docs/intent.md` and `docs/plan.md` moved into `docs/changes/mvp/`, the folder for the `mvp` branch. `docs/spec.md` rewritten to describe the whole product as it stands: it opens with the problem from the intent, folds the eight agreed concerns into the sections they shaped, and takes in the decisions from section 3.2 of the MVP plan and the behaviour added during the build and the review fixes (error answers, card placement, funnel counting, rounding of totals, focus after deletes and "Show older", fresh records in edit forms, case-insensitive search beyond A to Z, transactions). Nothing in it points to the intent any more, and its old section 11 (where each intent criterion is met) is gone. Sections 1 to 10 keep their numbers, because code comments cite them. `AGENTS.md` now says to read the spec first and only the current change's folder. `docs/REVIEW.md` flags code the spec doesn't describe. No code changed.
+
 ## Next
 
-- **By hand, once it's committed:** the walkthrough in plan 4.4 on a real clone, in your own Chrome with the console open.
+- **By hand, once it's committed:** the walkthrough in section 4.4 of `docs/changes/mvp/plan.md` on a real clone, in your own Chrome with the console open.
 - **`speed.spec.ts` depends on how much memory is free.** On this 8 GB Mac it fails while other apps hold most of the memory and it swaps: a different table step each time, with the time in the browser or in the first request after the backend sat idle, not in the queries. If it fails, close other apps and run `npx playwright test --project=speed --no-deps` before changing code.
