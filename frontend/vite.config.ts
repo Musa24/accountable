@@ -16,5 +16,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
+    // A guard against a hung test (the default is 5 s). The slowest tests take under 1 s, but one went
+    // past 5 s while the machine was swapping heavily.
+    testTimeout: 15_000,
   },
 })

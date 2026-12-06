@@ -202,8 +202,9 @@ export function Board({ board, meta, onAdd }: Props) {
         onDragEnd={onDragEnd}
         onDragCancel={({ active }) => cancel(Number(active.id))}
       >
-        {/* Relative, so screen-reader-only text in the columns scrolls with them rather than widening the page. */}
-        <div className="relative grid min-h-0 flex-1 grid-cols-[repeat(6,minmax(150px,1fr))] grid-rows-[auto_auto_minmax(0,1fr)_auto] gap-x-3 overflow-x-auto pb-1">
+        {/* Relative, so screen-reader-only text in the columns scrolls with them rather than widening the page.
+            -mx-0.5 px-0.5 leaves room for the card lists, which reach 2px past their columns (Column.tsx). */}
+        <div className="relative -mx-0.5 grid min-h-0 flex-1 grid-cols-[repeat(6,minmax(150px,1fr))] grid-rows-[auto_auto_minmax(0,1fr)_auto] gap-x-3 overflow-x-auto px-0.5 pb-1">
           {STAGE_ORDER.map((stage) => {
             const column = board.columns.find((c) => c.stage === stage)!
             return (

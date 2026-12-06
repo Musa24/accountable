@@ -9,7 +9,10 @@ export default defineConfig({
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   reporter: [['list']],
-  timeout: 30_000,
+  // A guard against a hung test, not a speed check (speed.spec.ts does that). The dev server loads each
+  // module on its own, about 230 requests a page, and on a busy machine a page load took 10 s, so a test
+  // with two page loads ran past 30 s.
+  timeout: 60_000,
   expect: { timeout: 5_000 },
   use: {
     channel: 'chrome',

@@ -85,8 +85,9 @@ test.describe('when the server is down', () => {
   test.use({ allowConsole: [/Failed to load resource/] })
 
   test('the server message and Try again show, and Try again recovers', async ({ page }) => {
-    // Only the API: Vite also serves the app's own modules from /src/api/.
-    const isApi = (url: URL) => url.pathname.startsWith('/api/')
+    // Only the API: Vite also serves the app's own modules from /src/api/. A RegExp, not a function,
+    // so Playwright matches it in the browser instead of stopping every module request to ask this process.
+    const isApi = /^https?:\/\/[^/]+\/api\//
     await page.route(isApi, (route) => route.abort())
     await page.goto('/')
     await expect(page.getByText("Accountable's server isn't responding.")).toBeVisible({ timeout: 15_000 })

@@ -68,7 +68,7 @@ export function RevenueChart({ months, className = '' }: { months: Month[]; clas
       <p id="revenue-summary" hidden>
         {revenueSummary(months)}
       </p>
-      <div className="h-[262px]">
+      <div className="h-[255px]">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart
             data={data}

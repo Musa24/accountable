@@ -29,8 +29,8 @@ export function WonLostChart({ months, className = '' }: { months: Month[]; clas
       action={
         <Key
           items={[
-            { label: `Won ${number(won)}`, color: CHART.green },
-            { label: `Lost ${number(lost)}`, color: CHART.lost },
+            { label: <>Won <span className="num">{number(won)}</span></>, color: CHART.green },
+            { label: <>Lost <span className="num">{number(lost)}</span></>, color: CHART.lost },
           ]}
         />
       }
@@ -39,7 +39,7 @@ export function WonLostChart({ months, className = '' }: { months: Month[]; clas
       <p id="won-lost-summary" hidden>
         {wonLostSummary(months)}
       </p>
-      <div className="h-[262px]">
+      <div className="h-[255px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={data}

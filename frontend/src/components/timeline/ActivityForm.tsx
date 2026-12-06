@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Mail, Phone, StickyNote } from 'lucide-react'
+import { FileText, Mail, Phone } from 'lucide-react'
 import { useState } from 'react'
 import { type FieldErrors, type UseFormRegister, useForm } from 'react-hook-form'
 import type { z } from 'zod'
@@ -15,7 +15,7 @@ import { useToast } from '../ui/Toast.tsx'
 
 type ActivityOutput = z.output<typeof activitySchema>
 
-export const ACTIVITY_ICONS = { note: StickyNote, call: Phone, email: Mail } as const
+export const ACTIVITY_ICONS = { note: FileText, call: Phone, email: Mail } as const
 
 const FIELDS = ['type', 'description', 'occurred_at', 'follow_up_date', 'done'] as const
 

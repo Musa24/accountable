@@ -13,12 +13,12 @@ export function Funnel({ funnel, className = '' }: { funnel: Dashboard['funnel']
   const widest = Math.max(...funnel.rows.map((row) => row.value), 1)
   return (
     <section aria-labelledby="funnel-title" className={`min-w-0 rounded-panel bg-panel px-[26px] py-6 ${className}`}>
-      <div className="mb-3 flex items-start justify-between gap-4">
+      <div className="mb-[18px] flex items-baseline justify-between gap-4">
         <div className="min-w-0">
           <h2 id="funnel-title" className="text-[20px] font-semibold tracking-[-0.01em]">
             Sales funnel
           </h2>
-          <p className="mt-0.5 text-[13px] text-muted">Deals added in the last 12 months, by the furthest stage they reached</p>
+          <p className="text-[13px] text-muted">Deals added in the last 12 months, by the furthest stage they reached</p>
         </div>
         <p className="shrink-0 text-right text-[13px] text-muted">
           <span className="num block text-[28px] leading-[1.1] font-semibold tracking-[-0.03em] text-ink">
@@ -32,7 +32,7 @@ export function Funnel({ funnel, className = '' }: { funnel: Dashboard['funnel']
           const previous = i > 0 ? STAGE_LABELS[funnel.rows[i - 1].stage] : null
           return (
             <li key={row.stage} className="grid grid-cols-[120px_minmax(0,1fr)_170px] items-center gap-[18px] max-[1180px]:grid-cols-[100px_minmax(0,1fr)_150px]">
-              <p className="text-[15px] leading-tight font-semibold">
+              <p className="text-[15px] leading-[1.2] font-semibold">
                 {STAGE_LABELS[row.stage]}
                 <span className="block text-[12.5px] font-medium text-muted">
                   <Count n={row.count} one="deal" />

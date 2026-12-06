@@ -1,4 +1,4 @@
-import { ArrowLeftRight } from 'lucide-react'
+import { ArrowRightLeft } from 'lucide-react'
 import type { Activity } from '../../api/types.ts'
 import { ago } from '../../lib/format.ts'
 import { STAGE_LOOK } from '../../lib/stages.ts'
@@ -18,7 +18,7 @@ export function RecentActivity({ items, className = '' }: { items: Activity[]; c
         <ul>
           {items.map((item) => {
             const logged = canEdit(item)
-            const Icon = logged ? ACTIVITY_ICONS[item.type] : ArrowLeftRight
+            const Icon = logged ? ACTIVITY_ICONS[item.type] : ArrowRightLeft
             const look = !logged && item.to_stage ? STAGE_LOOK[item.to_stage].solid : 'bg-well text-ink'
             return (
               <li key={item.id} className="grid grid-cols-[30px_minmax(0,1fr)] gap-3 py-1.5">

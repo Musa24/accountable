@@ -13,12 +13,16 @@ function Figure({ value, label }: { value: string; label: string }) {
   return (
     <div className="flex flex-col-reverse">
       <dt className="text-[13px] text-muted">{label}</dt>
-      <dd className="num text-[22px] leading-tight font-semibold tracking-[-0.02em]">{value}</dd>
+      <dd className="num text-[22px] font-semibold tracking-[-0.02em]">{value}</dd>
     </div>
   )
 }
 
-/** The board fills the window below the header, so the header stays in view and each column scrolls. */
+/**
+ * The board fills the window below the header, so the header stays in view and each column scrolls.
+ * It ends 28px above the window's bottom, as in mockup C: the main area's 32px top padding plus
+ * 28px make 60px, and -mb-5 takes back 20 of the main area's 48px bottom padding.
+ */
 export function PipelinePage() {
   const board = usePipeline()
   const meta = useMeta()
@@ -26,9 +30,10 @@ export function PipelinePage() {
   const totals = board.data?.totals
 
   return (
-    <div className="flex h-[calc(100vh-5rem)] min-h-[560px] flex-col">
+    <div className="-mb-5 flex h-[calc(100vh-60px)] min-h-[560px] flex-col">
       <PageHeader
         title="Pipeline"
+        align="end"
         action={
           <Button icon={<Plus size={18} aria-hidden="true" />} onClick={() => setAdding('new')}>
             Add deal
@@ -47,7 +52,7 @@ export function PipelinePage() {
           )}
         </dl>
       </PageHeader>
-      <p className="-mt-2 mb-2.5 flex items-center gap-2 text-[13px] text-muted">
+      <p className="-mt-1.5 mb-2.5 flex items-center gap-2 text-[13px] text-muted">
         <Keyboard size={16} aria-hidden="true" />
         Drag a card to move it. With the keyboard, press Space on a card, move it with the arrow keys, then press Space
         again.

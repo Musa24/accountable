@@ -79,7 +79,7 @@ export function DataTable<T extends { id: number }>({ caption, columns, rows, so
                     key={header.id}
                     scope="col"
                     aria-sort={header.column.getCanSort() ? ariaSort(sorted) : undefined}
-                    className={`px-2.5 pb-2.5 align-bottom text-[12.5px] font-semibold text-muted ${column?.numeric ? 'text-right' : ''}`}
+                    className={`px-2 pb-2.5 align-bottom text-[12.5px] font-semibold text-muted ${column?.numeric ? 'text-right' : ''}`}
                   >
                     <SortHeader
                       label={<table.FlexRender header={header} />}
@@ -91,7 +91,7 @@ export function DataTable<T extends { id: number }>({ caption, columns, rows, so
                 )
               })}
               {actions && (
-                <th scope="col" className="w-px px-2.5 pb-2.5">
+                <th scope="col" className="w-px px-2 pb-2.5">
                   <span className="sr-only">Actions</span>
                 </th>
               )}
@@ -119,7 +119,7 @@ const Body = memo(function Body<T extends { id: number }>({ columns, rows, actio
           {columns.map((column) => (
             <td
               key={column.id}
-              className={`px-2.5 py-2.5 align-middle group-hover:bg-hover first:rounded-l-xl last:rounded-r-xl ${
+              className={`px-2 py-2.5 align-middle group-hover:bg-hover first:rounded-l-xl last:rounded-r-xl ${
                 column.numeric ? 'num text-right text-[13px] whitespace-nowrap' : ''
               } ${column.className ?? ''}`}
             >

@@ -55,13 +55,15 @@
     background: var(--color-page);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-size: 14px;
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
   }
 
+  /* The base size goes on body, not html: Tailwind's spacing and text sizes are in rem, so html
+     keeps the browser's 16px and p-6 stays 24px, as in the mockup. */
   body {
     min-height: 100vh;
+    font-size: 14px;
   }
 
   /* The focus ring: 2px Cerulean, 2px away, on everything you can tab to (spec 5.5). */

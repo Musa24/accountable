@@ -37,7 +37,7 @@ export function Column({ column, closedDays, cards, ids, activeId, moving, onAdd
 
   return (
     <section ref={setNodeRef} aria-labelledby={headingId} className="row-span-4 grid min-h-0 min-w-0 grid-rows-subgrid">
-      <header className={`rounded-column px-3.5 pt-3.5 pb-3 ${STAGE_LOOK[column.stage].solid}`}>
+      <header className={`rounded-column px-3.5 pt-3.5 pb-[13px] ${STAGE_LOOK[column.stage].solid}`}>
         <div className="flex items-center gap-2">
           <h2 id={headingId} className="text-[15px] font-bold">
             {label}
@@ -47,7 +47,7 @@ export function Column({ column, closedDays, cards, ids, activeId, moving, onAdd
             <span className="sr-only"> deals</span>
           </span>
         </div>
-        <p className="num mt-2.5 text-[18px] leading-tight font-semibold tracking-[-0.02em]">{money(column.value)}</p>
+        <p className="num mt-2.5 text-[18px] font-semibold tracking-[-0.02em]">{money(column.value)}</p>
         {column.open ? (
           <p className="num text-[11.5px] font-medium">Expected {money(column.expected_revenue ?? 0)}</p>
         ) : (
@@ -57,15 +57,17 @@ export function Column({ column, closedDays, cards, ids, activeId, moving, onAdd
       <button
         type="button"
         onClick={onAdd}
-        className="my-1 flex items-center gap-1.5 justify-self-start rounded-input px-1.5 py-1.5 text-[13px] font-semibold text-muted hover:text-ink"
+        className="flex items-center gap-1.5 justify-self-start rounded-input px-1.5 pt-2 pb-1.5 text-[13px] font-semibold text-muted hover:text-ink"
       >
         <Plus size={14} aria-hidden="true" />
         Add deal<span className="sr-only"> at {label}</span>
       </button>
       <SortableContext id={column.stage} items={ids} strategy={verticalListSortingStrategy}>
+        {/* -mx-0.5: the list reaches 2px past the column, so with each card's 4px padding for the focus
+            ring the cards sit 2px inside the column, as in mockup C. */}
         <ol
           aria-label={`${label} deals`}
-          className={`grid min-h-20 grid-cols-[minmax(0,1fr)] content-start overflow-y-auto ${column.open ? 'row-span-2' : ''}`}
+          className={`-mx-0.5 grid min-h-20 grid-cols-[minmax(0,1fr)] content-start overflow-y-auto ${column.open ? 'row-span-2' : ''}`}
         >
           {cards.map((card) => (
             <DealCard key={card.id} card={card} moving={card.id === activeId ? moving : null} onOpen={onOpen} />

@@ -237,13 +237,13 @@ test.describe('records with the keyboard', () => {
 
     let answer = () => {}
     const answered = new Promise<void>((resolve) => (answer = resolve))
-    await page.route(
-      (url) => url.pathname === '/api/organizations' && url.searchParams.get('q') === stem,
-      async (route) => {
-        await answered
-        await route.continue()
-      },
-    )
+    // A RegExp, not a function: Playwright can't run a function in the browser, so it would stop every
+    // request the page makes (about 230 dev server modules) and ask this process about each one.
+    await page.route(/\/api\/organizations\?/, async (route) => {
+      if (new URL(route.request().url()).searchParams.get('q') !== stem) return route.fallback()
+      await answered
+      await route.continue()
+    })
     await page.goto('/contacts')
     await page.getByRole('button', { name: 'Add contact' }).click()
     const add = page.getByRole('dialog', { name: 'Add contact' })

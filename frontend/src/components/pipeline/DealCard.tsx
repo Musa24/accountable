@@ -16,16 +16,16 @@ export const CardBody = memo(function CardBody({ card, lifted = false }: { card:
   const label = card.stage === 'won' || card.stage === 'lost' ? DATE_LABEL[card.stage] : 'Closes'
   return (
     <div
-      className={`rounded-card bg-panel px-3.5 py-3 text-left ${lifted ? 'shadow-[0_12px_32px_rgb(7_59_76/0.22)]' : ''}`}
+      className={`rounded-card bg-panel px-3.5 py-[13px] text-left ${lifted ? 'shadow-[0_12px_32px_rgb(7_59_76/0.22)]' : ''}`}
     >
       <p className="line-clamp-2 text-[13.5px] leading-[1.3] font-semibold">{card.name}</p>
       <p className="mt-0.5 mb-2.5 truncate text-[12.5px] text-muted">{card.organization_name}</p>
       <p className="num text-[15px] font-semibold">{money(card.value)}</p>
       <p className="text-[12px] text-muted">
-        {label} <span className={`num ${card.late ? 'text-raspberry-dark' : ''}`}>{date(card.close_date)}</span>
+        {label} <span className={`num whitespace-nowrap ${card.late ? 'text-raspberry-dark' : ''}`}>{date(card.close_date)}</span>
       </p>
       {card.late && (
-        <div className="mt-2">
+        <div className="mt-2 flex">
           <LateBadge days={card.days_late} compact />
         </div>
       )}
