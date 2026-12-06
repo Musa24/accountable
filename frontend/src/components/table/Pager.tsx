@@ -62,7 +62,7 @@ export function Pager({ noun, page, pageSize, total, onPage, onPageSize }: Props
               aria-label={`Page ${n}`}
               aria-current={n === page ? 'page' : undefined}
               onClick={() => onPage(n)}
-              className={`${STEP} num ${n === page ? 'bg-ink text-white' : 'text-ink hover:bg-well'}`}
+              className={`${STEP} num ${n === page ? 'bg-midnight text-white' : 'text-ink hover:bg-well'}`}
             >
               {n}
             </button>

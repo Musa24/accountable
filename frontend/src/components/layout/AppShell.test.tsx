@@ -102,6 +102,30 @@ describe('the sidebar', () => {
   })
 })
 
+describe('the mode button', () => {
+  it.each([...SECTIONS.map(({ href }) => href), '/contacts/7', '/reports'])('is in the sidebar at %s', (address) => {
+    renderAt(address)
+    expect(screen.getByRole('button', { name: 'Dark mode' })).toBeInTheDocument()
+  })
+
+  it('is in the sidebar while the server is down', async () => {
+    renderAt('/today', { reachable: false })
+    await screen.findByRole('alert')
+    expect(screen.getByRole('button', { name: 'Dark mode' })).toBeInTheDocument()
+  })
+
+  it('is outside the Sections nav, and comes straight after the last section link in the tab order', async () => {
+    const user = userEvent.setup()
+    renderAt('/')
+    const button = screen.getByRole('button', { name: 'Dark mode' })
+    expect(screen.getByRole('navigation', { name: 'Sections' })).not.toContainElement(button)
+
+    link('Pipeline').focus()
+    await user.tab()
+    expect(button).toHaveFocus()
+  })
+})
+
 describe('the shell', () => {
   it('puts "Skip to content" first, leading to the main area', async () => {
     const user = userEvent.setup()

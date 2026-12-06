@@ -42,7 +42,7 @@ export function Column({ column, closedDays, cards, ids, activeId, moving, onAdd
           <h2 id={headingId} className="text-[15px] font-bold">
             {label}
           </h2>
-          <span className="num ml-auto rounded-full bg-current/15 px-2 text-[12px] font-semibold">
+          <span className={`num ml-auto rounded-full px-2 text-[12px] font-semibold ${STAGE_LOOK[column.stage].count}`}>
             <span className="text-current">{number(column.count)}</span>
             <span className="sr-only"> deals</span>
           </span>
@@ -77,7 +77,7 @@ export function Column({ column, closedDays, cards, ids, activeId, moving, onAdd
       {!column.open && (
         <Link
           to={`/deals?stage=${column.stage}`}
-          className="block px-1.5 pt-2.5 pb-0.5 text-[13px] font-semibold text-cerulean-dark no-underline hover:underline"
+          className="block px-1.5 pt-2.5 pb-0.5 text-[13px] font-semibold text-link no-underline hover:underline"
         >
           See all {label.toLowerCase()} deals
         </Link>

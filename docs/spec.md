@@ -237,10 +237,10 @@ The landing page, titled "Dashboard", with today's date. It answers "how are sal
 
 ### 4.7 Pipeline
 
-- **Columns:** New, Qualified, Proposal, Negotiation, Won, Lost, left to right. Each column's header is a solid block of its stage colour (the badge colours in section 5.5), showing the stage name, how many deals, total value and, for open columns, expected revenue. Won and Lost say "Closed in the last 90 days" in its place. There's no background behind the rest of the column; the cards sit on the page.
+- **Columns:** New, Qualified, Proposal, Negotiation, Won, Lost, left to right. Each column's header is a solid block of its stage colour (the badge colours in section 5.5), showing the stage name, how many deals, total value and, for open columns, expected revenue. The count sits in a pill: a lighter wash behind Midnight text and a darker one behind white text, so it reads at least as well as the heading (4.5:1 or more). Won and Lost say "Closed in the last 90 days" in its place. There's no background behind the rest of the column; the cards sit on the page.
 - **Board header:** total value, expected revenue and number of the open deals.
 - **Won and Lost columns** show deals closed in the last 90 days, and end with "See all won deals" or "See all lost deals", which opens the Deals table with that filter. Over time most deals end up won or lost, and thousands of cards would be slow to draw and no use to scroll through. The four open columns show every deal. Each column's totals cover the deals it shows.
-- **Cards:** deal name (up to two lines), organization, value, close date, and the Late badge if late. Clicking a card opens the deal's page. Cards are the panel colour (white in light mode, black in dark mode), rounded and outline-free, with no shadow.
+- **Cards:** deal name (up to two lines), organization, value, close date, and the Late badge if late. Clicking a card opens the deal's page. Cards are the panel colour (white in light mode, black in dark mode), rounded and outline-free, with no shadow. A card being dragged has a shadow, and in dark mode the raised surface (section 5.7), so it stands out from the black cards under it.
 - **Dragging:** drag a card to any place in any column. It stays exactly where it's dropped, after a refresh too. Dropping in another column changes the stage, with all the rules in section 3. The card and every total update at once, and the change saves in the background. Quick moves save one after another, in the order they were made. If saving fails, the board goes back and a message says "Couldn't move Annual subscription, 40 seats. It's back where it was."
 - **Keyboard:** Tab to a card, Space to pick it up, arrow keys to move it within and between columns, Space to drop, Escape to cancel. Enter opens the deal. A short hint above the board says how.
 - **Adding:** each column has an "Add deal" button. The form opens with that stage, and the new card goes to the top of the column.
@@ -336,14 +336,14 @@ Dark mode follows the brand skill's dark surfaces: a deep teal page, black panel
 | ---- | ---------- | --------- |
 | Page background | `#F0F4F5` | `#04232E` |
 | Panels, cards, white figure tiles and inputs | White | Black `#000000` |
-| Raised surfaces: dialogs, menus and pickers | White, with a shadow on menus and pickers | `#0C3644` |
+| Raised surfaces: dialogs, menus, pickers and a card being dragged | White, with a shadow on menus, pickers and a dragged card | `#0C3644` |
 | Text | Midnight `#073B4C` | Sea Mist `#CDD8DB` |
 | Muted text | `#456C79` | `#93ADB5` |
 | Midnight fills | Midnight `#073B4C` | Lifted Midnight `#2B6466` |
 | Text, links and thin chart lines in a brand colour | The darker shades (section 5.1) | The lighter shades (below) |
 | Soft tints | Each brand colour mixed with 82% white | Each brand colour mixed with 75% of the page background |
 
-- **Raised surfaces:** a shadow barely shows on black, so dialogs, menus and pickers sit on a lighter surface instead, which keeps them apart from the black panels behind them.
+- **Raised surfaces:** a shadow barely shows on black, so dialogs, menus, pickers and a card being dragged sit on a lighter surface instead, which keeps them apart from the black panels and cards behind them.
 - **Lifted Midnight** replaces every solid Midnight block: the Negotiation stage (funnel, pipeline-by-stage bar, column heading and badge), the Open pipeline tile, the current section in the sidebar and the wordmark's mark, the current page in the pager, the chosen status filter, the confirm button in "Discard your changes?", stage-change icons in timelines, tooltips (the charts' too), messages and the "Skip to content" link. White text on it reaches 6.7:1 and Sea Mist 4.6:1. It's greener than New's dark Cerulean, so the two stages still look different, and it reaches 3.1:1 against black, enough for a chart bar.
 - **Fills that stay the same:** Sea Green, Marigold, Coral, Cerulean and Raspberry fills keep their brand values, and so do Sea Mist fills and the darker shades used as fills with white text (New and Lead badges, Late and overdue badges, delete buttons). Text on Sea Green, Marigold, Coral and Sea Mist fills stays Midnight, since Sea Mist text on them wouldn't be readable.
 - **Lighter shades** for text, links and thin chart lines: each brand colour mixed with 35% white, as the brand skill asks.
@@ -356,7 +356,7 @@ Dark mode follows the brand skill's dark surfaces: a deep teal page, black panel
   | Cerulean  | `#64B3CD`     | Links |
   | Raspberry | `#F587A1`     | Error text and overdue text |
 
-- **Soft tints**, such as `#05504A` for Sea Green, carry Sea Mist text at over 6:1. Secondary buttons use a Midnight tint lighter than the raised surface, so they still show in a dialog. Hover tints, quiet fills, placeholder shapes, gridlines and the charts' centre line are a little lighter than the surface they sit on, where in light mode they're a little darker.
+- **Soft tints**, such as `#05504A` for Sea Green, carry Sea Mist text at over 6:1. Secondary buttons use a Midnight tint lighter than the raised surface, so they still show in a dialog. The status filter's options take the same tint on hover, `#15424F`, so their muted counts reach 4.6:1. Hover tints, quiet fills, placeholder shapes, gridlines and the charts' centre line are a little lighter than the surface they sit on, where in light mode they're a little darker.
 - **Charts:** the same stage fills, with Lifted Midnight for Negotiation and `#77939D` for Lost (6.4:1 on black). The revenue line uses the lighter Sea Green, with the same light fill under it.
 - **Focus ring:** Cerulean in both modes: 5.3:1 on black, 4.1:1 on the page and 3.3:1 on raised surfaces.
 - **Contrast:** the same rules as light mode. Every text colour reaches 4.5:1 on every surface it's used on, raised surfaces and tints included, and chart marks and the focus ring reach 3:1. Sea Mist text is 11.2:1 on the page, 14.4:1 on black and 8.9:1 on raised surfaces; muted text 6.9:1, 8.9:1 and 5.5:1; the lighter shades at least 6.9:1 on the page and 5.4:1 on raised surfaces.
@@ -393,7 +393,7 @@ Chrome  ->  React app (Vite, localhost:5173)
 - SQLite's foreign-key checks are turned on for every connection, and the deletes in section 3.8 cascade through them.
 - Search compares text through Python's `casefold`, registered on each connection, because SQLite's `lower()` only handles A to Z.
 - The API has no route that wipes data. The tests reset their own database with the seed command.
-- Light or dark mode belongs to the browser, not the data: the frontend keeps it in the browser's local storage, and the backend knows nothing of it. A short script in `index.html` sets the mode before the page first draws, so dark mode never flashes light. Light mode is used when nothing is stored, or when what's stored isn't a mode.
+- Light or dark mode belongs to the browser, not the data: the frontend keeps it in the browser's local storage, and the backend knows nothing of it. A short script in `index.html` sets the mode before the page first draws, and the stylesheet is linked there rather than loaded by the app, so dark mode never flashes light. Light mode is used when nothing is stored, or when what's stored isn't a mode.
 
 ### 7.2 Where things go
 

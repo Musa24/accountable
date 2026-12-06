@@ -102,7 +102,7 @@ export function TooltipLayer() {
       <RadixTooltip.Portal>
         <RadixTooltip.Content
           sideOffset={6}
-          className="z-50 rounded-lg bg-ink px-2.5 py-1.5 text-[12.5px] font-medium text-white"
+          className="z-50 rounded-lg bg-midnight px-2.5 py-1.5 text-[12.5px] font-medium text-white"
         >
           {tip?.text}
         </RadixTooltip.Content>

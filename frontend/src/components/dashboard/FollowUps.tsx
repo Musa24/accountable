@@ -15,7 +15,7 @@ function Item({ item, today, onDone }: { item: FollowUp; today: string; onDone: 
   const [ticked, setTicked] = useState(false)
   const overdue = item.due_in < 0
   const tone = overdue
-    ? 'font-semibold text-raspberry-dark'
+    ? 'font-semibold text-raspberry-text'
     : item.due_in === 0
       ? 'font-semibold text-ink'
       : 'text-muted'

@@ -21,7 +21,7 @@ function FollowUp({ entry, followUp, today }: { entry: Activity; followUp: strin
 
   return (
     <div className="mt-2 flex w-fit flex-wrap items-center gap-x-4 gap-y-1 rounded-input bg-well px-3 py-1.5 text-[13px]">
-      <span className={overdue ? 'font-semibold text-raspberry-dark' : 'text-muted'}>
+      <span className={overdue ? 'font-semibold text-raspberry-text' : 'text-muted'}>
         Follow-up: <span className="num">{done ? date(followUp) : due(followUp, today)}</span>
       </span>
       <label className="flex cursor-pointer items-center gap-1.5 font-semibold">
@@ -67,7 +67,7 @@ export function TimelineEntry({ entry, showDeal, today, onEdit, onDelete }: Prop
     <article className="grid grid-cols-[36px_minmax(0,1fr)_auto] gap-x-3">
       <span
         aria-hidden="true"
-        className={`grid size-9 place-items-center rounded-full ${editable ? 'bg-well text-ink' : 'bg-ink text-white'}`}
+        className={`grid size-9 place-items-center rounded-full ${editable ? 'bg-well text-ink' : 'bg-midnight text-white'}`}
       >
         <Icon size={16} />
       </span>

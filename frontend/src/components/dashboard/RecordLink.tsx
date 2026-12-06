@@ -15,7 +15,7 @@ export function RecordLink({
   return (
     <Link
       to={onDeal ? `/deals/${item.deal_id}` : `/contacts/${item.contact_id}`}
-      className="inline-flex min-w-0 items-start gap-1.5 text-[13px] text-cerulean-dark no-underline hover:underline"
+      className="inline-flex min-w-0 items-start gap-1.5 text-[13px] text-link no-underline hover:underline"
     >
       {icon && <Icon size={13} className="mt-[3px] shrink-0" aria-hidden="true" />}
       <span>{onDeal ? item.deal_name : item.contact_name}</span>

@@ -5,6 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Accountable</title>
+    <script>
+      // Dark mode from the first frame, before the app loads (spec 5.7). src/lib/mode.ts uses the same
+      // key, attribute and rules: light unless "dark" is stored, and light when storage can't be read.
+      try {
+        if (localStorage.getItem('accountable-mode') === 'dark') document.documentElement.dataset.mode = 'dark'
+      } catch {
+        // Storage is blocked: light mode.
+      }
+    </script>
+    <!-- Linked here, not imported by the app, so the page is styled in its mode before the app's script runs. -->
+    <link rel="stylesheet" href="/src/styles/index.css" />
   </head>
   <body>
     <div id="root"></div>

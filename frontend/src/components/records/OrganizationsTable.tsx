@@ -22,7 +22,7 @@ const COLUMNS: TableColumn<OrganizationRow>[] = [
     cell: (row) => (
       <Link
         to={`/organizations/${row.id}`}
-        className="font-semibold text-ink no-underline hover:text-cerulean-dark hover:underline"
+        className="font-semibold text-ink no-underline hover:text-link hover:underline"
       >
         {row.name}
       </Link>

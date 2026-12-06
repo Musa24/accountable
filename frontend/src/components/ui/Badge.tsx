@@ -20,7 +20,7 @@ export function LateBadge({ days, compact = false }: { days: number; compact?: b
   return (
     <span className="inline-flex items-center gap-2 whitespace-nowrap">
       <span className={`${compact ? PILL_COMPACT : PILL} bg-raspberry-dark text-white`}>Late</span>
-      <span className="text-[12px] font-semibold text-raspberry-dark">{daysLate(days)}</span>
+      <span className="text-[12px] font-semibold text-raspberry-text">{daysLate(days)}</span>
     </span>
   )
 }

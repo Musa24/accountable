@@ -11,7 +11,7 @@ export function NotFoundPage({ what = 'Page' }: { what?: string }) {
       </p>
       <Link
         to="/"
-        className="mt-6 inline-flex rounded-full bg-green px-[18px] py-2.5 font-semibold text-ink no-underline hover:brightness-95"
+        className="mt-6 inline-flex rounded-full bg-green px-[18px] py-2.5 font-semibold text-on-bright no-underline hover:brightness-95"
       >
         Go to the dashboard
       </Link>

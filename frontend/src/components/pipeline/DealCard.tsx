@@ -8,20 +8,22 @@ import { LateBadge } from '../ui/Badge.tsx'
 const DATE_LABEL = { won: 'Won', lost: 'Lost' } as const
 
 /**
- * Name (up to two lines), organization, value, close date and the Late badge. White, rounded, no outline.
+ * Name (up to two lines), organization, value, close date and the Late badge. The panel colour,
+ * rounded, no outline. A card being dragged is lifted: a shadow, and the raised surface, which is
+ * white like the panel in light mode and stands out from the black cards under it in dark mode.
  * Memoised: dnd-kit re-renders every card on each step of a move, and a card's own data only
  * changes when that card moves (`applyMove` keeps the others as they are).
  */
 export const CardBody = memo(function CardBody({ card, lifted = false }: { card: Card; lifted?: boolean }) {
   const label = card.stage === 'won' || card.stage === 'lost' ? DATE_LABEL[card.stage] : 'Closes'
   return (
-    <div className={`rounded-card bg-panel px-3.5 py-[13px] text-left ${lifted ? 'shadow-lifted' : ''}`}>
+    <div className={`rounded-card px-3.5 py-[13px] text-left ${lifted ? 'bg-raised shadow-lifted' : 'bg-panel'}`}>
       <p className="line-clamp-2 text-[13.5px] leading-[1.3] font-semibold">{card.name}</p>
       <p className="mt-0.5 mb-2.5 truncate text-[12.5px] text-muted">{card.organization_name}</p>
       <p className="num text-[15px] font-semibold">{money(card.value)}</p>
       <p className="text-[12px] text-muted">
         {label}{' '}
-        <span className={`num whitespace-nowrap ${card.late ? 'text-raspberry-dark' : ''}`}>
+        <span className={`num whitespace-nowrap ${card.late ? 'text-raspberry-text' : ''}`}>
           {date(card.close_date)}
         </span>
       </p>

@@ -29,11 +29,11 @@ export function RevenueChart({ months, className = '' }: { months: Month[]; clas
     index === last || cy == null ? (
       <g key={`dot-${index}`} />
     ) : (
-      <circle key={`dot-${index}`} cx={cx} cy={cy} r={4} fill={CHART.greenDark} stroke={CHART.panel} strokeWidth={2} />
+      <circle key={`dot-${index}`} cx={cx} cy={cy} r={4} fill={CHART.greenLine} stroke={CHART.panel} strokeWidth={2} />
     )
   const hollowDot = ({ cx, cy, index }: Spot) =>
     index === last ? (
-      <circle key={`dot-${index}`} cx={cx} cy={cy} r={4} fill={CHART.panel} stroke={CHART.greenDark} strokeWidth={2} />
+      <circle key={`dot-${index}`} cx={cx} cy={cy} r={4} fill={CHART.panel} stroke={CHART.greenLine} strokeWidth={2} />
     ) : (
       <g key={`dot-${index}`} />
     )
@@ -114,20 +114,20 @@ export function RevenueChart({ months, className = '' }: { months: Month[]; clas
               />
               <Line
                 dataKey="full"
-                stroke={CHART.greenDark}
+                stroke={CHART.greenLine}
                 strokeWidth={2}
                 dot={dot}
-                activeDot={{ r: 5, fill: CHART.greenDark, stroke: CHART.panel, strokeWidth: 2 }}
+                activeDot={{ r: 5, fill: CHART.greenLine, stroke: CHART.panel, strokeWidth: 2 }}
                 label={note(money(data[top].value), 'middle', -14)}
                 isAnimationActive={false}
               />
               <Line
                 dataKey="partial"
-                stroke={CHART.greenDark}
+                stroke={CHART.greenLine}
                 strokeWidth={2}
                 strokeDasharray="4 4"
                 dot={hollowDot}
-                activeDot={{ r: 5, fill: CHART.panel, stroke: CHART.greenDark, strokeWidth: 2 }}
+                activeDot={{ r: 5, fill: CHART.panel, stroke: CHART.greenLine, strokeWidth: 2 }}
                 label={note(`${money(data[last].value)} so far`, 'end', 24)}
                 isAnimationActive={false}
               />

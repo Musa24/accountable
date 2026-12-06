@@ -21,4 +21,7 @@ configure({ asyncUtilTimeout: 5_000 })
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  // jsdom keeps both between the tests in a file: each test starts in light mode with nothing stored.
+  localStorage.clear()
+  delete document.documentElement.dataset.mode
 })

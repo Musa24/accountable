@@ -29,7 +29,7 @@ export function AppShell() {
     <>
       <a
         href="#main"
-        className="fixed top-3 left-3 z-[80] -translate-y-24 rounded-full bg-ink px-4 py-2 font-semibold text-white focus:translate-y-0"
+        className="fixed top-3 left-3 z-[80] -translate-y-24 rounded-full bg-midnight px-4 py-2 font-semibold text-white focus:translate-y-0"
       >
         Skip to content
       </a>

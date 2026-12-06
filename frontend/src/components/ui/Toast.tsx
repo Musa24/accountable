@@ -28,7 +28,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               if (!open) setItems((current) => current.filter((other) => other.id !== item.id))
             }}
             className={`flex items-center justify-between gap-3 rounded-2xl px-4 py-3 font-medium ${
-              item.tone === 'error' ? 'bg-raspberry-dark text-white' : 'bg-ink text-white'
+              item.tone === 'error' ? 'bg-raspberry-dark text-white' : 'bg-midnight text-white'
             }`}
           >
             <RadixToast.Description>{item.message}</RadixToast.Description>

@@ -76,7 +76,7 @@ function ActivityFields({ idPrefix, register, errors, done }: FieldsProps) {
           </label>
           <p
             id={`${idPrefix}-done-note`}
-            className={`text-[12.5px] ${errors.done ? 'font-medium text-raspberry-dark' : 'text-muted'}`}
+            className={`text-[12.5px] ${errors.done ? 'font-medium text-raspberry-text' : 'text-muted'}`}
           >
             {errors.done?.message ??
               (done.followUp ? 'Done takes it off the dashboard.' : 'Only for activities with a follow-up date.')}
@@ -138,7 +138,7 @@ export function ActivityForm({ on }: { on: { contact_id: number } | { deal_id: n
     <form onSubmit={submit} noValidate aria-label="Log activity" className="grid gap-4 rounded-card bg-well p-4">
       <ActivityFields idPrefix="activity-new" register={register} errors={errors} />
       {problem && (
-        <p role="alert" className="text-[13px] font-medium text-raspberry-dark">
+        <p role="alert" className="text-[13px] font-medium text-raspberry-text">
           {problem}
         </p>
       )}

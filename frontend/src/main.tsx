@@ -1,7 +1,7 @@
 import '@fontsource-variable/instrument-sans'
 import '@fontsource/instrument-serif'
 import '@fontsource-variable/jetbrains-mono'
-import './styles/index.css'
+// styles/index.css is linked from index.html, so it applies before this script runs.
 
 import { QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'

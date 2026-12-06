@@ -39,7 +39,7 @@ export function FigureTiles({ data, className = '' }: { data: Dashboard; classNa
             {lastMonth} <span className="num">{money(data.revenue_won.last_month)}</span>
           </>
         }
-        className="bg-green text-ink"
+        className="bg-green text-on-bright"
         detailClass=""
       />
       <Tile
@@ -71,7 +71,7 @@ export function FigureTiles({ data, className = '' }: { data: Dashboard; classNa
             )}
           </span>
         }
-        className="bg-ink text-white"
+        className="bg-midnight text-white"
         detailClass="text-mist"
       />
       <Tile

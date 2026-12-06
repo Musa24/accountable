@@ -12,7 +12,7 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
 export function IconButton({ label, icon, tone = 'plain', className = '', type, ref, ...rest }: Props) {
   const colour =
     tone === 'danger'
-      ? 'text-muted hover:bg-raspberry-tint hover:text-raspberry-dark'
+      ? 'text-muted hover:bg-raspberry-tint hover:text-raspberry-text'
       : 'text-muted hover:bg-well hover:text-ink'
   return (
     <button

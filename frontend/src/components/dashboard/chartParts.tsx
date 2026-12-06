@@ -12,7 +12,7 @@ export const CHART = {
   grid: 'var(--color-grid)',
   edge: 'var(--color-edge)',
   green: 'var(--color-green)',
-  greenDark: 'var(--color-green-dark)',
+  greenLine: 'var(--color-green-text)',
   /** The fill under the revenue line: a flat wash, not a gradient. */
   greenWash: 'var(--color-green-wash)',
   lost: 'var(--color-lost)',
@@ -29,7 +29,7 @@ export const TICK = {
 /** The figures for one month, on hover or when the arrow keys reach it. */
 export function ChartTip({ title, lines }: { title: string; lines: ReactNode[] }) {
   return (
-    <div className="rounded-input bg-ink px-3 py-2 text-[13px] text-white">
+    <div className="rounded-input bg-midnight px-3 py-2 text-[13px] text-white">
       <p className="font-semibold">{title}</p>
       {lines.map((line, i) => (
         <p key={i} className="num">

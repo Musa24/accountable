@@ -16,7 +16,7 @@ import { useRowDialog } from './RowActions.tsx'
 
 const SORTS = ['name', 'organization', 'job_title', 'email', 'phone', 'status']
 
-const NAME_LINK = 'font-semibold text-ink no-underline hover:text-cerulean-dark hover:underline'
+const NAME_LINK = 'font-semibold text-ink no-underline hover:text-link hover:underline'
 
 const COLUMNS: TableColumn<Contact>[] = [
   {
@@ -93,7 +93,7 @@ function StatusFilter({
             aria-pressed={current}
             onClick={() => change({ filters: { status: choice.key || null } })}
             className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-semibold ${
-              current ? 'bg-ink text-white' : 'text-ink hover:bg-midnight-tint'
+              current ? 'bg-midnight text-white' : 'text-ink hover:bg-filter-hover'
             }`}
           >
             {choice.label}{' '}

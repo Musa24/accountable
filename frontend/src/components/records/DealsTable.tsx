@@ -25,10 +25,7 @@ const COLUMNS: TableColumn<Deal>[] = [
     header: 'Name',
     className: 'min-w-44',
     cell: (row) => (
-      <Link
-        to={`/deals/${row.id}`}
-        className="font-semibold text-ink no-underline hover:text-cerulean-dark hover:underline"
-      >
+      <Link to={`/deals/${row.id}`} className="font-semibold text-ink no-underline hover:text-link hover:underline">
         {row.name}
       </Link>
     ),
