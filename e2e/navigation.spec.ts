@@ -23,7 +23,8 @@ test('each sidebar link opens its section and is marked current', async ({ page 
     await expect(page.getByRole('heading', { level: 1, name: section.heading })).toBeVisible()
     await expect(nav.getByRole('link', { name: section.link })).toHaveAttribute('aria-current', 'page')
     await expect(nav.locator('[aria-current="page"]')).toHaveCount(1)
-    if (section.shows) await expect(page.getByRole('main').getByText(section.shows, { exact: true }).first()).toBeVisible()
+    if (section.shows)
+      await expect(page.getByRole('main').getByText(section.shows, { exact: true }).first()).toBeVisible()
   }
 })
 
@@ -44,7 +45,10 @@ test('at 1024 wide no screen scrolls sideways; the pipeline board scrolls inside
 
 test('refresh and the back button keep you on the same page and rows', async ({ page }) => {
   await page.goto('/contacts')
-  await page.getByRole('group', { name: 'Status' }).getByRole('button', { name: /^Customer / }).click()
+  await page
+    .getByRole('group', { name: 'Status' })
+    .getByRole('button', { name: /^Customer / })
+    .click()
   await page.getByRole('columnheader', { name: 'Organization' }).getByRole('button').click()
   await expect(page.getByRole('columnheader', { name: 'Organization' })).toHaveAttribute('aria-sort', 'ascending')
   const contacts = page.getByRole('table', { name: 'Contacts' })

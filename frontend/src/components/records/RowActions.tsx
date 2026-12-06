@@ -53,7 +53,12 @@ export function RowActions({
   return (
     <>
       <IconButton label={`Edit ${name}`} icon={<Pencil size={16} aria-hidden="true" />} onClick={onEdit} />
-      <IconButton label={`Delete ${name}`} tone="danger" icon={<Trash size={16} aria-hidden="true" />} onClick={onDelete} />
+      <IconButton
+        label={`Delete ${name}`}
+        tone="danger"
+        icon={<Trash size={16} aria-hidden="true" />}
+        onClick={onDelete}
+      />
     </>
   )
 }

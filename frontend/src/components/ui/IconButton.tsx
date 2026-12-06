@@ -10,7 +10,10 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 /** A 32px square button with a label for screen readers and a tooltip (spec 5.5), shown by `TooltipLayer`. */
 export function IconButton({ label, icon, tone = 'plain', className = '', type, ref, ...rest }: Props) {
-  const colour = tone === 'danger' ? 'text-muted hover:bg-raspberry-tint hover:text-raspberry-dark' : 'text-muted hover:bg-well hover:text-ink'
+  const colour =
+    tone === 'danger'
+      ? 'text-muted hover:bg-raspberry-tint hover:text-raspberry-dark'
+      : 'text-muted hover:bg-well hover:text-ink'
   return (
     <button
       ref={ref}

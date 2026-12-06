@@ -76,3 +76,9 @@ def test_a_missing_organization_gets_a_404(client):
     response = client.get("/api/organizations/999")
     assert response.status_code == 404
     assert response.json() == {"error": "Organization not found"}
+
+
+def test_a_change_to_a_missing_organization_gets_a_404(client):
+    response = client.patch("/api/organizations/999", json={"name": "Northwind"})
+    assert response.status_code == 404
+    assert response.json() == {"error": "Organization not found"}

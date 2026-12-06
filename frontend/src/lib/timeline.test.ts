@@ -12,6 +12,11 @@ describe('timeline entries', () => {
     expect(canEdit(STAGE_CHANGE)).toBe(false)
   })
 
+  it('a stage-change entry missing a stage still reads as a move', () => {
+    expect(entryLabel({ ...STAGE_CHANGE, from_stage: null, to_stage: 'won' })).toBe('Moved to Won')
+    expect(entryLabel({ ...STAGE_CHANGE, to_stage: null })).toBe('Moved from Proposal to another stage')
+  })
+
   it('notes, calls and emails get their labels and can be edited', () => {
     for (const [type, label] of [
       ['note', 'Note'],

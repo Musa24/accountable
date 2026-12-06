@@ -3,7 +3,7 @@
 today() is the date on this computer. now() is a timezone-aware UTC timestamp.
 """
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 _fixed_now: datetime | None = None
 
@@ -11,7 +11,7 @@ _fixed_now: datetime | None = None
 def now() -> datetime:
     if _fixed_now is not None:
         return _fixed_now
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def today() -> date:

@@ -70,12 +70,21 @@ async function timed(page: Page, act: () => Promise<unknown>, ready: Check, arg:
 // Checks that run in the page.
 const rowsShown: Check = ({ prefix }) => {
   const table = document.querySelector('main table')
-  return !!table && table.getAttribute('aria-busy') !== 'true' && table.querySelectorAll(`tbody tr a[href^="${prefix}"]`).length >= 25
+  return (
+    !!table &&
+    table.getAttribute('aria-busy') !== 'true' &&
+    table.querySelectorAll(`tbody tr a[href^="${prefix}"]`).length >= 25
+  )
 }
 const pageShown: Check = ({ prefix, range }) => {
   const table = document.querySelector('main table')
   const rows = table?.querySelectorAll(`tbody tr a[href^="${prefix}"]`).length ?? 0
-  return !!table && table.getAttribute('aria-busy') !== 'true' && rows >= 25 && !!document.querySelector('main')?.textContent?.includes(range)
+  return (
+    !!table &&
+    table.getAttribute('aria-busy') !== 'true' &&
+    rows >= 25 &&
+    !!document.querySelector('main')?.textContent?.includes(range)
+  )
 }
 const sortShown: Check = ({ prefix, heading }) => {
   const table = document.querySelector('main table')
@@ -90,7 +99,10 @@ const searchShown: Check = ({ prefix, term }) => {
   return (
     table?.getAttribute('aria-busy') !== 'true' &&
     rows.length > 0 &&
-    rows.every((row) => !!row.querySelector(`a[href^="${prefix}"]`) && row.textContent!.toLowerCase().includes(term.toLowerCase()))
+    rows.every(
+      (row) =>
+        !!row.querySelector(`a[href^="${prefix}"]`) && row.textContent!.toLowerCase().includes(term.toLowerCase()),
+    )
   )
 }
 
@@ -136,7 +148,9 @@ for (const t of TABLES) {
     const box = page.getByRole('searchbox', { name: `Search ${t.link.toLowerCase()}` })
     times.search = await timed(page, () => box.fill(term), searchShown, { prefix: t.prefix, term }, searchRan)
 
-    console.log(`${t.link} (ms): ${JSON.stringify(Object.fromEntries(Object.entries(times).map(([k, v]) => [k, Math.round(v)])))}`)
+    console.log(
+      `${t.link} (ms): ${JSON.stringify(Object.fromEntries(Object.entries(times).map(([k, v]) => [k, Math.round(v)])))}`,
+    )
     for (const [what, ms] of Object.entries(times)) expect(ms, `${t.link}, ${what}`).toBeLessThan(LIMIT.table)
   })
 }
@@ -203,7 +217,8 @@ test(`the dashboard shows in under ${LIMIT.screen} ms`, async ({ page }) => {
   const shown = await timed(
     page,
     () => sidebar(page, 'Dashboard').click(),
-    () => document.querySelectorAll('main svg.recharts-surface').length === 2 && !!document.querySelector('#funnel-title'),
+    () =>
+      document.querySelectorAll('main svg.recharts-surface').length === 2 && !!document.querySelector('#funnel-title'),
   )
   console.log(`Dashboard: ${Math.round(shown)} ms`)
   expect(shown).toBeLessThan(LIMIT.screen)

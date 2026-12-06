@@ -224,7 +224,9 @@ export function Board({ board, meta, onAdd }: Props) {
         </div>
         {/* The overlay stays over the board while it slides into place after a drop. It takes no
             presses, so you can pick the card up again straight away. */}
-        <DragOverlay className="pointer-events-none">{overlayCard ? <CardBody card={overlayCard} lifted /> : null}</DragOverlay>
+        <DragOverlay className="pointer-events-none">
+          {overlayCard ? <CardBody card={overlayCard} lifted /> : null}
+        </DragOverlay>
       </DndContext>
       <div id="pipeline-announcement" aria-live="assertive" aria-atomic="true" className="sr-only">
         {message}

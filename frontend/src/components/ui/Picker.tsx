@@ -1,7 +1,7 @@
 import { Command } from 'cmdk'
 import { ChevronsUpDown } from 'lucide-react'
 import { Popover } from 'radix-ui'
-import { type Ref, useEffect, useState } from 'react'
+import { type Ref, useId, useState } from 'react'
 
 export type Option = { id: number; label: string; detail?: string | null }
 
@@ -43,17 +43,16 @@ export function Picker({
   ...aria
 }: Props) {
   const [open, setOpen] = useState(false)
+  const popupId = useId()
 
   // The highlighted option. The list shows the last results until the new ones arrive, and the
   // arrow keys work on those. When the new results leave out the highlighted option, cmdk would
   // highlight nothing, and Enter would do nothing; this moves it to the first option instead.
+  // It's set while rendering, as React advises for state that follows props, so the list never
+  // shows with nothing highlighted.
   const [active, setActive] = useState('')
   const values = [...(clearLabel ? [CLEAR] : []), ...options.map((option) => String(option.id))]
-  const shown = values.join(' ')
-  useEffect(() => {
-    if (open && values.length > 0 && !values.includes(active)) setActive(values[0])
-    // `shown` stands in for `values`, which is a new array on every render.
-  }, [open, shown, active])
+  if (open && values.length > 0 && !values.includes(active)) setActive(values[0])
 
   function openChange(next: boolean) {
     setOpen(next)
@@ -75,6 +74,8 @@ export function Picker({
           type="button"
           role="combobox"
           aria-expanded={open}
+          // As Radix does for its trigger: the popup only exists while it's open.
+          aria-controls={open ? popupId : undefined}
           aria-haspopup="listbox"
           className="input flex w-full min-w-0 items-center justify-between gap-2 text-left disabled:cursor-not-allowed"
           {...aria}
@@ -85,6 +86,7 @@ export function Picker({
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
+          id={popupId}
           align="start"
           sideOffset={6}
           className="z-[60] w-[var(--radix-popover-trigger-width)] min-w-64 rounded-2xl bg-panel p-1.5 shadow-float"

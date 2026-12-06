@@ -19,12 +19,18 @@ Each change has its own branch and a folder named after it, `docs/changes/<branc
 
 Read only the current change's folder, the one for the branch you're on (`git branch --show-current`). The other folders hold finished changes: don't read them. A change that alters what the product does updates `docs/spec.md` on its branch, so the spec still describes the whole product once it merges.
 
-## Testing
+## Checks
 
-Run `npm test` before you call a piece of work done. It runs every suite one after another, even when an earlier one fails, and exits non-zero if any test fails:
+Run `npm run check` before you call a piece of work done. It runs every check one after another, even when an earlier one fails, and exits non-zero if any fails:
 
-1. `backend`: pytest (`npm run test:backend`)
-2. `frontend`: type check and Vitest (`npm run test:frontend`)
-3. `e2e`: Playwright in Chrome (`npm run test:e2e`), which starts its own servers on ports 8100 and 5180 with its own database
+1. `prettier`, `eslint`: formatting and lint for the frontend and `e2e/` (TypeScript, React Hooks and accessibility rules, complexity 15 at most)
+2. `ruff-format`, `ruff`: formatting and lint for the backend (complexity 15 at most)
+3. `tsc`, `ty`: type checks for the frontend and `e2e/`, and for the backend
+4. `gitleaks`: secrets in the files and the git history (the git-ignored `.env` is allowed)
+5. `backend`: pytest, with at least 80% coverage (`npm run test:backend`)
+6. `frontend`: type check and Vitest, with at least 80% coverage (`npm run test:frontend`)
+7. `e2e`: Playwright in Chrome (`npm run test:e2e`), which starts its own servers on ports 8100 and 5180 with its own database
 
-The table at the end gives each suite's exit code. A failed Playwright test keeps its trace in `test-results/`: read it before changing code. `speed.spec.ts` has time limits and fails on a busy machine. If it does, close other apps and rerun it with `npx playwright test --project=speed --no-deps`.
+`npm run check:quick` runs all but `e2e`. `npm test` runs the last three. `npm run format` fixes the formatting. Fix what a check finds: don't weaken a rule, skip it in a comment or lower a threshold. If a rule doesn't suit the project, ask first.
+
+The table at the end gives each check's exit code. A failed Playwright test keeps its trace in `test-results/`: read it before changing code. `speed.spec.ts` has time limits and fails on a busy machine. If it does, close other apps and rerun it with `npx playwright test --project=speed --no-deps`.

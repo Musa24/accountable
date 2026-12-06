@@ -12,9 +12,8 @@ KIND_NAMES = {"note": "note", "call": "call", "email": "email", "stage_change": 
 
 
 def select_with_names():
-    return (
-        select(a, contacts.c.name.label("contact_name"), deals.c.name.label("deal_name"))
-        .select_from(a.outerjoin(contacts, contacts.c.id == a.c.contact_id).outerjoin(deals, deals.c.id == a.c.deal_id))
+    return select(a, contacts.c.name.label("contact_name"), deals.c.name.label("deal_name")).select_from(
+        a.outerjoin(contacts, contacts.c.id == a.c.contact_id).outerjoin(deals, deals.c.id == a.c.deal_id)
     )
 
 
@@ -38,7 +37,8 @@ def create_activity(conn: Connection, data: dict) -> dict:
     if data.get("done") and data.get("follow_up_date") is None:
         raise FieldErrors({"done": "Set a follow-up date before marking it done"})
     new_id = conn.execute(
-        insert(a).values(
+        insert(a)
+        .values(
             type=data["type"],
             contact_id=contact_id,
             deal_id=deal_id,
@@ -47,7 +47,8 @@ def create_activity(conn: Connection, data: dict) -> dict:
             follow_up_date=data.get("follow_up_date"),
             done=bool(data.get("done")),
         )
-    ).inserted_primary_key[0]
+        .returning(a.c.id)
+    ).scalar_one()
     return get_activity(conn, new_id)
 
 
@@ -71,7 +72,7 @@ def update_activity(conn: Connection, activity_id: int, fields: dict) -> dict:
     values = {key: fields[key] for key in ("type", "description", "follow_up_date", "done") if key in fields}
     if "occurred_at" in fields:
         values["occurred_at"] = aware(fields["occurred_at"])
-    follow_up = values["follow_up_date"] if "follow_up_date" in values else current.follow_up_date
+    follow_up = values.get("follow_up_date", current.follow_up_date)
     if follow_up is None:
         if values.get("done"):
             raise FieldErrors({"done": "Set a follow-up date before marking it done"})

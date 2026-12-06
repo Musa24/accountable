@@ -25,7 +25,12 @@ describe('month names', () => {
 
 describe('chart summaries', () => {
   it('sums the revenue, names the best month and this month so far', () => {
-    const data = months([{ revenue_won: 98_000 }, ...Array(9).fill({}), { revenue_won: 198_500 }, { revenue_won: 86_000 }])
+    const data = months([
+      { revenue_won: 98_000 },
+      ...Array(9).fill({}),
+      { revenue_won: 198_500 },
+      { revenue_won: 86_000 },
+    ])
     expect(revenueSummary(data)).toBe(
       '$382,500 won from January 2026 to December 2026. The most was $198,500, in November 2026. December so far: $86,000.',
     )
@@ -40,5 +45,12 @@ describe('chart summaries', () => {
     expect(wonLostSummary(months([{ won: 1 }, ...Array(11).fill({})]))).toBe(
       '1 deal won and 0 lost from January 2026 to December 2026. The most won in one month was 1, in January 2026.',
     )
+  })
+
+  it('names no best month when deals were lost but none won', () => {
+    expect(wonLostSummary(months([{ lost: 2 }, ...Array(11).fill({})]))).toBe(
+      '0 deals won and 2 lost from January 2026 to December 2026.',
+    )
+    expect(wonLostSummary(months(Array(12).fill({})))).toBe('No deals won or lost from January 2026 to December 2026.')
   })
 })

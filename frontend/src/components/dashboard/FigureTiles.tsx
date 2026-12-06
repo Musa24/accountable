@@ -10,7 +10,9 @@ type TileProps = { label: string; value: string; detail: ReactNode; className: s
 /** Label on the left, figure on the right (spec 4.3). */
 function Tile({ label, value, detail, className, detailClass }: TileProps) {
   return (
-    <div className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-tile px-[22px] py-4 ${className}`}>
+    <div
+      className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-tile px-[22px] py-4 ${className}`}
+    >
       <dt className="font-semibold">{label}</dt>
       <dd className="num col-start-2 row-span-2 row-start-1 text-[28px] leading-tight font-medium tracking-[-0.03em]">
         {value}

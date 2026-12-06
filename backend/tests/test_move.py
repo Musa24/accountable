@@ -63,7 +63,7 @@ def test_moving_within_its_own_column(client, make):
 
 
 def test_a_move_changes_only_the_moved_rows_position(client, make, engine):
-    p1, p2, p3 = three_in(make, "proposal")
+    _, p2, _ = three_in(make, "proposal")
     q1 = make.deal(stage="qualified")["id"]
     with engine.connect() as conn:
         before = dict(conn.execute(select(deals.c.id, deals.c.position)).all())

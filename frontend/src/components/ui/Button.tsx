@@ -17,7 +17,16 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 }
 
 /** A fully rounded pill (spec 5.5). */
-export function Button({ variant = 'primary', size = 'md', icon, className = '', children, type, ref, ...rest }: ButtonProps) {
+export function Button({
+  variant = 'primary',
+  size = 'md',
+  icon,
+  className = '',
+  children,
+  type,
+  ref,
+  ...rest
+}: ButtonProps) {
   const sizing = size === 'sm' ? 'px-3.5 py-1.5 text-[13px]' : 'px-[18px] py-2.5'
   return (
     <button

@@ -96,10 +96,22 @@ export function RevenueChart({ months, className = '' }: { months: Month[]; clas
                   const point = payload?.[0]?.payload as Point | undefined
                   if (!active || !point) return null
                   const soFar = point.month === months[last].month
-                  return <ChartTip title={monthLong(point.month)} lines={[`${money(point.value)} won${soFar ? ' so far' : ''}`]} />
+                  return (
+                    <ChartTip
+                      title={monthLong(point.month)}
+                      lines={[`${money(point.value)} won${soFar ? ' so far' : ''}`]}
+                    />
+                  )
                 }}
               />
-              <Area dataKey="value" stroke="none" fill={CHART.greenWash} fillOpacity={1} activeDot={false} isAnimationActive={false} />
+              <Area
+                dataKey="value"
+                stroke="none"
+                fill={CHART.greenWash}
+                fillOpacity={1}
+                activeDot={false}
+                isAnimationActive={false}
+              />
               <Line
                 dataKey="full"
                 stroke={CHART.greenDark}

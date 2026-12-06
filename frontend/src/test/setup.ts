@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
 
 // jsdom has no layout. Radix Popover measures its trigger, and cmdk scrolls the
@@ -11,6 +11,12 @@ class NoResizeObserver {
 }
 globalThis.ResizeObserver ??= NoResizeObserver
 Element.prototype.scrollIntoView ??= function scrollIntoView() {}
+// jsdom has no scrolling either, and prints "Not implemented" for each page change in AppShell.
+window.scrollTo = function scrollTo() {}
+
+// findBy and waitFor give up after 1 s by default. The first fetch and render in a file take over half a
+// second, and past 1 s on a busy machine.
+configure({ asyncUtilTimeout: 5_000 })
 
 afterEach(() => {
   cleanup()

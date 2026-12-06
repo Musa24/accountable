@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { Deal } from '../../api/types.ts'
@@ -27,6 +27,26 @@ function renderForm(defaults = {}) {
 }
 
 const probability = () => screen.getByLabelText('Probability of close (%)')
+
+type FetchMock = ReturnType<typeof renderWithApi>['fetchMock']
+
+/** The saves the form sent: each one's method, address and body. */
+function saves(fetchMock: FetchMock) {
+  const calls = fetchMock.mock.calls as unknown as [string, RequestInit][]
+  return calls
+    .filter(([, init]) => init.method !== 'GET')
+    .map(([url, init]) => ({ method: init.method, url, body: JSON.parse(String(init.body)) }))
+}
+
+/** The backend refusing saves (POST and PATCH) with these field errors. */
+function refuseSaves(fetchMock: FetchMock, errors: Record<string, string>) {
+  const answer = fetchMock.getMockImplementation()!
+  fetchMock.mockImplementation(async (input, init?: RequestInit) =>
+    init?.method === 'POST' || init?.method === 'PATCH'
+      ? new Response(JSON.stringify({ errors }), { status: 422 })
+      : answer(input),
+  )
+}
 
 describe('choosing a stage', () => {
   it('fills in its probability, which can then be changed', async () => {
@@ -139,11 +159,119 @@ describe('editing', () => {
     expect(probability()).toHaveValue('75')
   })
 
+  it('starts from the deal and its main contact, and saves the changes', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    const withAna = { ...DEAL, contact_id: 7, contact_name: 'Ana Ruiz' }
+    const { fetchMock } = renderWithApi(<DealForm id={5} onClose={onClose} />, {
+      ...answers,
+      '/meta': META,
+      '/deals/5': withAna,
+    })
+    expect(await screen.findByLabelText('Name')).toHaveValue('Annual subscription, 40 seats')
+    expect(screen.getByRole('dialog', { name: 'Edit deal' })).toHaveAccessibleDescription(
+      'Change the details of Annual subscription, 40 seats.',
+    )
+    expect(screen.getByLabelText('Organization')).toHaveTextContent('Northwind Logistics')
+    expect(screen.getByLabelText('Main contact (optional)')).toHaveTextContent('Ana Ruiz')
+    expect(screen.getByLabelText('Expected close date')).toHaveValue('2027-01-20')
+
+    await user.clear(screen.getByLabelText('Value (USD)'))
+    await user.type(screen.getByLabelText('Value (USD)'), '52000')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledOnce())
+    expect(saves(fetchMock)).toEqual([
+      {
+        method: 'PATCH',
+        url: '/api/deals/5',
+        body: {
+          name: 'Annual subscription, 40 seats',
+          organization_id: 1,
+          contact_id: 7,
+          stage: 'negotiation',
+          value: 52000,
+          probability: 75,
+          close_date: '2027-01-20',
+        },
+      },
+    ])
+  })
+
   it("says so when the deal can't be loaded, with nothing to save", async () => {
     // No answer for /deals/99: the fake API gives a 404, as for a deal deleted in another tab.
     renderWithApi(<DealForm id={99} onClose={vi.fn()} />, { ...answers, '/meta': META })
     expect(await screen.findByText('Not found')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Save/ })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
+  })
+})
+
+describe('adding', () => {
+  it('adds a deal at the stage it was added from, says so and closes', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    const onSaved = vi.fn()
+    const saved = { id: 12, name: 'Annual subscription, 40 seats' }
+    const { fetchMock } = renderWithApi(
+      <DealForm defaults={{ organization: NORTHWIND, stage: 'proposal' }} onClose={onClose} onSaved={onSaved} />,
+      { ...answers, '/meta': META, '/deals': saved },
+    )
+    expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Add deal' })).toBeInTheDocument()
+
+    expect(await screen.findByLabelText('Stage')).toHaveValue('proposal')
+    expect(screen.getByRole('dialog', { name: 'Add deal' })).toHaveAccessibleDescription(
+      'Something you hope to sell to an organization.',
+    )
+    expect(probability()).toHaveValue('50')
+    expect(screen.getByLabelText('Expected close date')).toHaveValue('2027-01-04')
+
+    await user.type(screen.getByLabelText('Name'), 'Annual subscription, 40 seats')
+    await user.type(screen.getByLabelText('Value (USD)'), '$12,500')
+    await user.click(screen.getByRole('button', { name: 'Add deal' }))
+
+    expect(await screen.findByText('Deal saved')).toBeInTheDocument()
+    expect(saves(fetchMock)).toEqual([
+      {
+        method: 'POST',
+        url: '/api/deals',
+        body: {
+          name: 'Annual subscription, 40 seats',
+          organization_id: 1,
+          contact_id: null,
+          stage: 'proposal',
+          value: 12500,
+          probability: 50,
+          close_date: '2027-01-04',
+        },
+      },
+    ])
+    expect(onSaved).toHaveBeenCalledWith(saved)
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  it('added as Won, it starts closed today', () => {
+    renderForm({ organization: NORTHWIND, stage: 'won' })
+    expect(probability()).toHaveValue('100')
+    expect(probability()).toHaveAttribute('readonly')
+    expect(screen.getByLabelText('Close date')).toHaveValue('2026-12-05')
+  })
+
+  it("puts the backend's message under the main contact it's about", async () => {
+    const user = userEvent.setup()
+    const { fetchMock } = renderForm({ organization: NORTHWIND, contact: ANA })
+    // Ana moved to another organization in another tab.
+    refuseSaves(fetchMock, { contact_id: "Choose a main contact at this deal's organization" })
+
+    await user.type(screen.getByLabelText('Name'), 'Annual subscription, 40 seats')
+    await user.type(screen.getByLabelText('Value (USD)'), '12500')
+    await user.click(screen.getByRole('button', { name: 'Add deal' }))
+
+    const contact = screen.getByLabelText('Main contact (optional)')
+    await waitFor(() =>
+      expect(contact).toHaveAccessibleDescription("Choose a main contact at this deal's organization"),
+    )
+    expect(contact).toHaveFocus()
   })
 })

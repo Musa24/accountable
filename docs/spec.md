@@ -467,8 +467,11 @@ With 3,000 organizations, 3,000 contacts, 3,000 deals and 20,000 activities on a
 | `npm run seed` | Resets the data to the sample data. |
 | `npm run seed -- --large` | Resets to the sample data, then adds records up to the numbers in section 7.6, to check speed. |
 | `npm test` | Runs pytest, then the type check and Vitest, then Playwright, all three even when one fails, and fails if any test fails. A table at the end gives each one's exit code. |
+| `npm run check` | Runs every check: Prettier, ESLint, ruff format, ruff check, tsc, ty, gitleaks, then the three test suites with at least 80% unit test coverage. All run even when one fails; it fails if any fails, and a table at the end gives each one's exit code. |
+| `npm run check:quick` | The same checks without Playwright. |
+| `npm run format` | Fixes the formatting of the frontend, `e2e/` and the backend (Prettier and ruff format). |
 
-`docs/STATUS.md` explains how to install Node.js and uv on Mac, Linux and Windows, then these commands. `README.md` is the course's own guide, not the app's.
+`docs/STATUS.md` explains how to install Node.js, uv and gitleaks on Mac, Linux and Windows, then these commands. `README.md` is the course's own guide, not the app's.
 
 ## 10. Testing
 
@@ -476,4 +479,6 @@ With 3,000 organizations, 3,000 contacts, 3,000 deals and 20,000 activities on a
 - **Frontend (Vitest):** formatting money and dates, form checks, table state in the address, board totals and keyboard moves, how timeline entries read, dashboard figures, and the forms and dialogs.
 - **End to end (Playwright, installed Chrome):** every section and action a salesperson uses, including dragging a card and refreshing, moving a card and adding, editing and deleting with the keyboard alone, axe's WCAG 2.2 AA checks on every screen and dialog, every screen at 1024 wide, and no console errors on any screen. A separate `speed` project checks section 7.6 on the large data set.
 - The tests use their own database (`data/e2e.db` and temporary files) and ports (8100 and 5180), so they never touch your data or a running app.
+- **Coverage:** pytest and Vitest each fail below 80% unit test coverage: pytest counts lines and branches in `backend/`, Vitest counts statements, branches, functions and lines in `frontend/src`.
+- **Code checks (`npm run check`):** Prettier and ESLint (typescript-eslint, React Hooks and jsx-a11y recommended rules) for the frontend and `e2e/`; ruff format and ruff check for the backend; at most 15 cyclomatic complexity per function (ESLint's `complexity`, ruff's C901); tsc and ty; gitleaks over the files and the git history.
 - Passing tests isn't enough on its own: a change is also used end to end in Chrome, the way a salesperson would, with each screen checked by eye and the console open.

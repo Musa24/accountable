@@ -2,7 +2,7 @@
 
 ## Running Accountable
 
-### 1. Install Node.js and uv (once)
+### 1. Install Node.js, uv and gitleaks (once)
 
 Accountable needs Node.js 24 or later (26 is the current LTS) and uv, which installs Python for you. You also need Google Chrome.
 
@@ -21,7 +21,9 @@ Accountable needs Node.js 24 or later (26 is the current LTS) and uv, which inst
 1. Node.js: download the LTS installer from https://nodejs.org and run it, keeping the default options.
 2. uv: in PowerShell, run `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`, then open a new PowerShell window.
 
-Check both with `node --version` and `uv --version`.
+**gitleaks**, which `npm run check` uses to look for secrets: on Mac, `brew install gitleaks`. On Linux and Windows, download it from https://github.com/gitleaks/gitleaks/releases and put it on your PATH.
+
+Check them with `node --version`, `uv --version` and `gitleaks version`.
 
 ### 2. The commands
 
@@ -34,6 +36,9 @@ Run these in the `accountable` folder.
 | `npm run seed` | Resets the data to the sample data. |
 | `npm run seed -- --large` | Loads thousands of records, to check speed. |
 | `npm test` | Runs every test (pytest, Vitest, then Playwright in Chrome), all three even when one fails, and fails if any fails. A table at the end gives each one's exit code. |
+| `npm run check` | Runs every check before you call work done: formatting, lint, complexity, type checks, secrets, then every test with at least 80% unit test coverage. All run even when one fails; it fails if any fails. |
+| `npm run check:quick` | The same checks without Playwright. |
+| `npm run format` | Fixes the formatting. |
 
 The data lives in `data/accountable.db`. The tests use their own database (`data/e2e.db` and temporary files) and their own ports (8100 and 5180), so `npm test` can run while `npm run dev` is up.
 
@@ -134,6 +139,11 @@ The data lives in `data/accountable.db`. The tests use their own database (`data
   - Tests: 225 pytest, 89 Vitest, 71 Playwright (66 in `app`, 5 in `speed`).
 
 - **Harness, docs reorganized:** `docs/intent.md` and `docs/plan.md` moved into `docs/changes/mvp/`, the folder for the `mvp` branch. `docs/spec.md` rewritten to describe the whole product as it stands: it opens with the problem from the intent, folds the eight agreed concerns into the sections they shaped, and takes in the decisions from section 3.2 of the MVP plan and the behaviour added during the build and the review fixes (error answers, card placement, funnel counting, rounding of totals, focus after deletes and "Show older", fresh records in edit forms, case-insensitive search beyond A to Z, transactions). Nothing in it points to the intent any more, and its old section 11 (where each intent criterion is met) is gone. Sections 1 to 10 keep their numbers, because code comments cite them. `AGENTS.md` now says to read the spec first and only the current change's folder. `docs/REVIEW.md` flags code the spec doesn't describe. No code changed.
+
+- **Harness, `npm run check`:** one command runs every check one after another and fails if any fails: Prettier, ESLint (typescript-eslint, React Hooks and jsx-a11y recommended, complexity 15 at most, no warnings allowed), ruff format, ruff check (its default rules plus C901 at 15), tsc (now also over `e2e/` and `playwright.config.ts`), ty (warnings fail too), gitleaks over the files and the git history (the git-ignored `.env` is allowed), then the three test suites. pytest and Vitest each fail below 80% coverage. `npm run check:quick` skips Playwright; `npm run format` fixes formatting. Settings and the reasons behind them are in `docs/changes/harness/plan.md`.
+  - Fixed what the checks found, with no rule weakened and no disable or ignore comments. Functions over the complexity limit were split into named steps: the three record forms (one shared `errorMessages` helper), the API client, `writeTableState`, `ContactPage` and the seed's `load_sample` (checked to give exactly the same sample data, row by row). The Patch models' `# type: ignore` comments are gone: a field that may be left out but not null is now `T | MISSING`, Pydantic's own sentinel. The picker's combobox has `aria-controls` and `aria-expanded`, and no longer sets state in an effect. The activity form uses `useWatch`. Unused `name_of()` in `services/organizations.py` is deleted.
+  - Frontend unit coverage went from 39% to 99% of statements (97% of branches), with behaviour tests for the board, tables, pages, dashboard, timeline, forms, API hooks and shared UI. The backend went from 95% to 99%, including the seed command.
+  - Tests: 265 pytest, 431 Vitest, 71 Playwright, all passing.
 
 ## Next
 

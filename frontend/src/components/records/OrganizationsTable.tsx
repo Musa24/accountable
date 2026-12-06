@@ -20,7 +20,10 @@ const COLUMNS: TableColumn<OrganizationRow>[] = [
     id: 'name',
     header: 'Name',
     cell: (row) => (
-      <Link to={`/organizations/${row.id}`} className="font-semibold text-ink no-underline hover:text-cerulean-dark hover:underline">
+      <Link
+        to={`/organizations/${row.id}`}
+        className="font-semibold text-ink no-underline hover:text-cerulean-dark hover:underline"
+      >
         {row.name}
       </Link>
     ),
@@ -29,12 +32,7 @@ const COLUMNS: TableColumn<OrganizationRow>[] = [
   {
     id: 'website',
     header: 'Website',
-    cell: (row) =>
-      row.website ? (
-        <WebsiteLink url={row.website} />
-      ) : (
-        <span className="text-muted">–</span>
-      ),
+    cell: (row) => (row.website ? <WebsiteLink url={row.website} /> : <span className="text-muted">–</span>),
   },
   { id: 'contact_count', header: 'Contacts', numeric: true, cell: (row) => number(row.contact_count) },
   { id: 'open_deal_count', header: 'Open deals', numeric: true, cell: (row) => number(row.open_deal_count) },
@@ -61,7 +59,9 @@ export function OrganizationsTable({ onAdd }: { onAdd: () => void }) {
         actions={actions}
       />
       {dialog?.kind === 'edit' && <OrganizationForm id={dialog.id} onClose={close} />}
-      {dialog?.kind === 'delete' && <DeleteRecord kind="organization" id={dialog.id} onClose={close} onDeleted={deleted} />}
+      {dialog?.kind === 'delete' && (
+        <DeleteRecord kind="organization" id={dialog.id} onClose={close} onDeleted={deleted} />
+      )}
     </>
   )
 }

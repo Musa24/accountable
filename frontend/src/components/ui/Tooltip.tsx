@@ -40,7 +40,8 @@ export function TooltipLayer() {
   }
 
   useEffect(() => {
-    const owner = (node: EventTarget | null) => (node instanceof Element ? node.closest<HTMLElement>('[data-tooltip]') : null)
+    const owner = (node: EventTarget | null) =>
+      node instanceof Element ? node.closest<HTMLElement>('[data-tooltip]') : null
 
     function onPointerOver(event: PointerEvent) {
       if (event.pointerType === 'touch') return
@@ -91,7 +92,11 @@ export function TooltipLayer() {
         <span
           aria-hidden="true"
           className="pointer-events-none fixed"
-          style={tip ? { left: tip.rect.left, top: tip.rect.top, width: tip.rect.width, height: tip.rect.height } : { left: 0, top: 0 }}
+          style={
+            tip
+              ? { left: tip.rect.left, top: tip.rect.top, width: tip.rect.width, height: tip.rect.height }
+              : { left: 0, top: 0 }
+          }
         />
       </RadixTooltip.Trigger>
       <RadixTooltip.Portal>

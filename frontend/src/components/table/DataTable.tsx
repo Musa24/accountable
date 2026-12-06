@@ -30,7 +30,16 @@ type Props<T extends { id: number }> = {
 }
 
 /** A table whose sorting and paging are done by the server. */
-export function DataTable<T extends { id: number }>({ caption, columns, rows, sort, order, onSort, actions, busy = false }: Props<T>) {
+export function DataTable<T extends { id: number }>({
+  caption,
+  columns,
+  rows,
+  sort,
+  order,
+  onSort,
+  actions,
+  busy = false,
+}: Props<T>) {
   const defs = useMemo(
     () =>
       columns.map((column) => ({

@@ -198,7 +198,9 @@ test.describe('records with the keyboard', () => {
     await expect(table(page, 'Organizations')).toBeFocused()
     // The next Tab carries on inside the table.
     await page.keyboard.press('Tab')
-    expect(await table(page, 'Organizations').evaluate((element) => element.contains(document.activeElement))).toBe(true)
+    expect(await table(page, 'Organizations').evaluate((element) => element.contains(document.activeElement))).toBe(
+      true,
+    )
   })
 
   test('sort headings work with Enter', async ({ page }) => {
@@ -251,7 +253,10 @@ test.describe('records with the keyboard', () => {
     await expect(picker).toBeFocused()
   })
 
-  test('arrow keys used before the search answers: an option is still highlighted when it does', async ({ page, request }) => {
+  test('arrow keys used before the search answers: an option is still highlighted when it does', async ({
+    page,
+    request,
+  }) => {
     const stem = unique('Arrowfield')
     // First from A to Z, so it's what ArrowDown reaches in the list from before the search.
     const first = await makeOrganization(request, { name: unique('Aaron Mills') })

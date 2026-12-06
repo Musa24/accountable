@@ -147,8 +147,7 @@ export function useDashboard() {
 export function useDeletePreview(kind: RecordKind, id: number | null) {
   return useQuery({
     queryKey: keys.preview(kind, id ?? 0),
-    queryFn: () =>
-      api<OrganizationPreview | ContactPreview | DealPreview>(`/${PLURAL[kind]}/${id}/delete-preview`),
+    queryFn: () => api<OrganizationPreview | ContactPreview | DealPreview>(`/${PLURAL[kind]}/${id}/delete-preview`),
     enabled: id !== null,
     staleTime: 0,
     gcTime: 0,

@@ -50,7 +50,11 @@ export function SearchBox({ value, onChange, label, shortcut = false }: Props) {
 
   return (
     <div className="relative w-full max-w-80">
-      <Search size={16} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
+      <Search
+        size={16}
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted"
+      />
       <input
         ref={input}
         type="search"

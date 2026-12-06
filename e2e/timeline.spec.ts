@@ -83,7 +83,9 @@ test('edit and delete an activity; stage-change entries have no Edit or Delete',
   await expect(stageChange).toBeVisible()
   await expect(stageChange.getByRole('button')).toHaveCount(0)
 
-  await entry(page, 'Asked for a sample pack').getByRole('button', { name: /^Edit note/ }).click()
+  await entry(page, 'Asked for a sample pack')
+    .getByRole('button', { name: /^Edit note/ })
+    .click()
   const edit = page.getByRole('dialog', { name: 'Edit note' })
   await edit.locator('label').filter({ hasText: 'Call' }).click()
   await edit.getByLabel('Description').fill('Called to send a sample pack')

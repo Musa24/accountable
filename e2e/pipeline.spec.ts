@@ -1,15 +1,5 @@
 import { addDays, makeDeal, makeOrganization, shown, today, unique } from './api.ts'
-import {
-  announcement,
-  boardData,
-  card,
-  cardList,
-  columnHeading,
-  columnOf,
-  dealData,
-  drag,
-  namesIn,
-} from './board.ts'
+import { announcement, boardData, card, cardList, columnHeading, columnOf, dealData, drag, namesIn } from './board.ts'
 import { expect, test } from './fixtures.ts'
 import { columnTexts, rows, search, toast } from './tables.ts'
 
@@ -95,7 +85,9 @@ test('a dropped card can be picked up again straight away', async ({ page, reque
     { x: box.x + box.width / 2, y: box.y + box.height / 2 },
   )
   expect(reached).toBe(true)
-  const saved = page.waitForResponse((r) => /\/api\/deals\/\d+\/move$/.test(r.url()) && r.request().postDataJSON()?.stage === 'proposal')
+  const saved = page.waitForResponse(
+    (r) => /\/api\/deals\/\d+\/move$/.test(r.url()) && r.request().postDataJSON()?.stage === 'proposal',
+  )
   await drag(page, card(page, deal.name), cardList(page, 'Proposal').locator('li').first(), 'above')
   expect((await saved).ok()).toBe(true)
   await expect(cardList(page, 'Proposal').getByText(deal.name)).toBeVisible()

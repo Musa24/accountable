@@ -11,7 +11,11 @@ type Props = HTMLAttributes<HTMLElement> & {
 /** A white, rounded panel with no outline and no shadow (spec 5.2). */
 export function Panel({ title, subtitle, action, titleId, className = '', children, ...rest }: Props) {
   return (
-    <section className={`min-w-0 rounded-panel bg-panel p-6 ${className}`} aria-labelledby={title ? titleId : undefined} {...rest}>
+    <section
+      className={`min-w-0 rounded-panel bg-panel p-6 ${className}`}
+      aria-labelledby={title ? titleId : undefined}
+      {...rest}
+    >
       {(title || action) && (
         <div className="mb-[18px] flex items-baseline justify-between gap-4">
           <div className="min-w-0">

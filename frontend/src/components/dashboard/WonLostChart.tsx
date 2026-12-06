@@ -30,8 +30,22 @@ export function WonLostChart({ months, className = '' }: { months: Month[]; clas
       action={
         <Key
           items={[
-            { label: <>Won <span className="num">{number(won)}</span></>, color: CHART.green },
-            { label: <>Lost <span className="num">{number(lost)}</span></>, color: CHART.lost },
+            {
+              label: (
+                <>
+                  Won <span className="num">{number(won)}</span>
+                </>
+              ),
+              color: CHART.green,
+            },
+            {
+              label: (
+                <>
+                  Lost <span className="num">{number(lost)}</span>
+                </>
+              ),
+              color: CHART.lost,
+            },
           ]}
         />
       }
@@ -74,8 +88,22 @@ export function WonLostChart({ months, className = '' }: { months: Month[]; clas
                   return <ChartTip title={monthLong(point.month)} lines={[`${point.won} won`, `${-point.lost} lost`]} />
                 }}
               />
-              <Bar dataKey="won" stackId="month" fill={CHART.green} radius={[4, 4, 0, 0]} maxBarSize={14} isAnimationActive={false} />
-              <Bar dataKey="lost" stackId="month" fill={CHART.lost} radius={[0, 0, 4, 4]} maxBarSize={14} isAnimationActive={false} />
+              <Bar
+                dataKey="won"
+                stackId="month"
+                fill={CHART.green}
+                radius={[4, 4, 0, 0]}
+                maxBarSize={14}
+                isAnimationActive={false}
+              />
+              <Bar
+                dataKey="lost"
+                stackId="month"
+                fill={CHART.lost}
+                radius={[0, 0, 4, 4]}
+                maxBarSize={14}
+                isAnimationActive={false}
+              />
             </BarChart>
           </ResponsiveContainer>
         )}

@@ -1,5 +1,5 @@
 import { type FormEvent, type ReactNode, useState } from 'react'
-import type { FieldValues, Path, UseFormSetError } from 'react-hook-form'
+import type { FieldErrors, FieldValues, Path, UseFormSetError } from 'react-hook-form'
 import { ApiError } from '../../api/client.ts'
 import { SERVER_FIELDS } from '../../lib/schemas.ts'
 import { Button } from '../ui/Button.tsx'
@@ -104,6 +104,15 @@ export function FormDialog({
       />
     </Dialog>
   )
+}
+
+/** Each field's error message by field name, for Field's `error`: `messages.name` rather than `errors.name?.message`. */
+export function errorMessages<T extends FieldValues>(errors: FieldErrors<T>): Partial<Record<keyof T, string>> {
+  const messages: Partial<Record<keyof T, string>> = {}
+  for (const [field, error] of Object.entries(errors)) {
+    if (typeof error?.message === 'string') messages[field as keyof T] = error.message
+  }
+  return messages
 }
 
 /**

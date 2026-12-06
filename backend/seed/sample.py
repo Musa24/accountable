@@ -10,8 +10,9 @@ close date, furthest stage and stage-change entries all come from that history.
 import random
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
+from typing import TypedDict
 
-from sqlalchemy import Connection, insert
+from sqlalchemy import Connection, Table, insert
 
 from backend import clock, stages
 from backend.tables import activities, contacts, deals, organizations
@@ -45,7 +46,11 @@ PEOPLE: list[list[tuple[str, str]]] = [
     [("Marcus Bell", "Plant Manager"), ("Hannah Cole", "Operations Analyst"), ("Victor Mendes", "CFO")],
     [("Jonah Weiss", "Head of Retail Systems"), ("Sofia Marchetti", "Store Operations Lead"), ("Aaron Pike", "Buyer")],
     [("Elena Ortiz", "VP of Member Services"), ("Daniel Okoro", "Compliance Officer"), ("Ruth Lindqvist", "CIO")],
-    [("Dana Whitfield", "Superintendent"), ("Leo Carter", "Technology Coordinator"), ("Mia Sorensen", "Business Manager")],
+    [
+        ("Dana Whitfield", "Superintendent"),
+        ("Leo Carter", "Technology Coordinator"),
+        ("Mia Sorensen", "Business Manager"),
+    ],
     [("Kenji Watanabe", "CTO"), ("Isla Grant", "Product Manager"), ("Ben Adler", "Head of Data")],
     [("Fatima Haddad", "Logistics Director"), ("Chris Dunn", "Warehouse Manager"), ("Nora Quinn", "Procurement Lead")],
     [("Rafael Costa", "COO"), ("Amelia Strand", "Lab Operations Manager"), ("Yusuf Demir", "IT Manager")],
@@ -54,7 +59,11 @@ PEOPLE: list[list[tuple[str, str]]] = [
     [("George Lambert", "Head of Claims"), ("Alice Varga", "IT Director"), ("Peter Shaw", "Procurement Manager")],
     [("Clara Jensen", "Head Teacher"), ("Martin Ellis", "Bursar"), ("Ruby Owens", "Systems Administrator")],
     [("Tobias Reed", "E-commerce Manager"), ("Lily Nakamura", "Store Manager"), ("Ethan Price", "Finance Lead")],
-    [("Olivia Hart", "Partnerships Lead"), ("Noah Fitzgerald", "Engineering Director"), ("Emma Lund", "Sales Operations")],
+    [
+        ("Olivia Hart", "Partnerships Lead"),
+        ("Noah Fitzgerald", "Engineering Director"),
+        ("Emma Lund", "Sales Operations"),
+    ],
 ]
 
 # Leads with no organization yet.
@@ -125,19 +134,57 @@ DEALS: list[tuple[int, str, int]] = [
 # ("won", months ago) and ("lost", months ago) close in that calendar month;
 # ("open", stage, days to close) are still open, with a negative number for late deals.
 FATES: list[tuple] = [
-    ("won", 3), ("won", 0), ("open", "qualified", -3), ("open", "new", 26),
-    ("open", "proposal", -12), ("lost", 0), ("won", 9), ("open", "qualified", 41),
-    ("won", 5), ("open", "negotiation", 10), ("lost", 2), ("open", "proposal", 33),
-    ("won", 0), ("open", "proposal", 26), ("open", "negotiation", 6), ("won", 11),
-    ("lost", 6), ("open", "qualified", 13), ("won", 7), ("won", 1),
-    ("open", "proposal", 15), ("open", "new", 56), ("won", 2), ("lost", 1),
-    ("won", 6), ("won", 1), ("lost", 4), ("open", "new", -7),
-    ("won", 4), ("lost", 9), ("open", "proposal", 26), ("lost", 1),
-    ("won", 8), ("open", "new", 77), ("won", 10), ("lost", 3),
-    ("open", "negotiation", 17), ("won", 2), ("open", "qualified", 48), ("open", "negotiation", 4),
-    ("won", 1), ("lost", 7), ("open", "new", 88), ("won", 6),
-    ("lost", 10), ("open", "qualified", 22), ("won", 8), ("open", "new", 35),
-    ("won", 3), ("won", 5), ("won", 11),
+    ("won", 3),
+    ("won", 0),
+    ("open", "qualified", -3),
+    ("open", "new", 26),
+    ("open", "proposal", -12),
+    ("lost", 0),
+    ("won", 9),
+    ("open", "qualified", 41),
+    ("won", 5),
+    ("open", "negotiation", 10),
+    ("lost", 2),
+    ("open", "proposal", 33),
+    ("won", 0),
+    ("open", "proposal", 26),
+    ("open", "negotiation", 6),
+    ("won", 11),
+    ("lost", 6),
+    ("open", "qualified", 13),
+    ("won", 7),
+    ("won", 1),
+    ("open", "proposal", 15),
+    ("open", "new", 56),
+    ("won", 2),
+    ("lost", 1),
+    ("won", 6),
+    ("won", 1),
+    ("lost", 4),
+    ("open", "new", -7),
+    ("won", 4),
+    ("lost", 9),
+    ("open", "proposal", 26),
+    ("lost", 1),
+    ("won", 8),
+    ("open", "new", 77),
+    ("won", 10),
+    ("lost", 3),
+    ("open", "negotiation", 17),
+    ("won", 2),
+    ("open", "qualified", 48),
+    ("open", "negotiation", 4),
+    ("won", 1),
+    ("lost", 7),
+    ("open", "new", 88),
+    ("won", 6),
+    ("lost", 10),
+    ("open", "qualified", 22),
+    ("won", 8),
+    ("open", "new", 35),
+    ("won", 3),
+    ("won", 5),
+    ("won", 11),
 ]
 
 DEAL_ACTIVITIES: list[tuple[str, str]] = [
@@ -211,6 +258,27 @@ class DealPlan:
         for change in self.changes:
             reached = stages.furthest(reached, change.to_stage)
         return stages.furthest(reached, self.stage)
+
+
+class NewContact(TypedDict):
+    """A contact's columns before it's saved. Its status changes as its deals are planned."""
+
+    name: str
+    email: str | None
+    phone: str | None
+    job_title: str | None
+    organization_id: int | None
+    status: str
+
+
+@dataclass
+class SavedContact:
+    id: int
+    name: str
+
+    @property
+    def first_name(self) -> str:
+        return self.name.split()[0]
 
 
 def at(day: date, rng: random.Random) -> datetime:
@@ -288,166 +356,221 @@ def plan_deal(rng: random.Random, today: date, fate: tuple, name: str, organizat
 
 
 def load_sample(conn: Connection) -> None:
+    # Every step draws from the same random generator, so the order of the steps fixes the records.
     rng = random.Random(SEED)
     today = clock.today()
+    organization_ids = insert_organizations(conn, rng, today)
+    teams = plan_teams(rng, organization_ids)
+    leads = plan_leads(rng)
+    plans = plan_deals(rng, today, teams)
+    set_statuses(rng, teams, plans)
+    saved_teams = [insert_contacts(conn, rng, today, team, days_ago=(400, 480)) for team in teams]
+    saved_leads = insert_contacts(conn, rng, today, leads, days_ago=(3, 40))
+    deal_ids = insert_deals(conn, plans, organization_ids, saved_teams)
 
-    # Organizations
-    org_ids: list[int] = []
+    # Activities: stage-change entries from each history, then notes, calls and emails.
+    every_contact = [contact.id for team in saved_teams for contact in team] + [lead.id for lead in saved_leads]
+    rows = stage_changes(plans, deal_ids)
+    rows += deal_activities(rng, today, plans, deal_ids, saved_teams)
+    rows += contact_activities(rng, today, every_contact)
+    rows += follow_ups(rng, today, plans, deal_ids, saved_teams)
+    rows += recent_activities(rng, today, saved_teams)
+    conn.execute(insert(activities), rows)
+
+
+def insert_one(conn: Connection, table: Table, **values: object) -> int:
+    """Insert a row and return the id the database gave it."""
+    return conn.execute(insert(table).values(**values).returning(table.c.id)).scalar_one()
+
+
+def insert_organizations(conn: Connection, rng: random.Random, today: date) -> list[int]:
+    ids = []
     for i, (name, industry, domain, notes) in enumerate(ORGANIZATIONS):
         created = at(today - timedelta(days=500 - i * 5), rng)
-        org_ids.append(
-            conn.execute(
-                insert(organizations).values(
-                    name=name,
-                    industry=industry,
-                    website=f"https://www.{domain}",
-                    notes=notes,
-                    created_at=created,
-                    updated_at=created,
-                )
-            ).inserted_primary_key[0]
+        ids.append(
+            insert_one(
+                conn,
+                organizations,
+                name=name,
+                industry=industry,
+                website=f"https://www.{domain}",
+                notes=notes,
+                created_at=created,
+                updated_at=created,
+            )
         )
+    return ids
 
-    # Contacts
-    people: list[list[dict]] = []
-    for org_index, team in enumerate(PEOPLE):
+
+def plan_teams(rng: random.Random, organization_ids: list[int]) -> list[list[NewContact]]:
+    """The people at each organization, with work emails at its domain."""
+    teams: list[list[NewContact]] = []
+    for org_index, people in enumerate(PEOPLE):
         domain = ORGANIZATIONS[org_index][2]
-        rows = []
-        for name, title in team:
+        team: list[NewContact] = []
+        for name, title in people:
             first, last = name.split(" ", 1)
-            rows.append(
+            team.append(
                 {
                     "name": name,
                     "email": f"{first}.{last.replace(' ', '')}@{domain}".lower(),
                     "phone": f"+1 555 01{rng.randint(10, 99)}",
                     "job_title": title,
-                    "organization_id": org_ids[org_index],
+                    "organization_id": organization_ids[org_index],
                     "status": "lead",
                 }
             )
-        people.append(rows)
-    unattached = [
-        {
-            "name": name,
-            "email": f"{name.split()[0]}@mail.example".lower() if i % 2 == 0 else None,
-            "phone": f"+1 555 02{rng.randint(10, 99)}" if i % 2 == 1 else None,
-            "job_title": title,
-            "organization_id": None,
-            "status": "lead",
-        }
-        for i, (name, title) in enumerate(UNATTACHED)
-    ]
+        teams.append(team)
+    return teams
 
-    # Deals: plan each one's history first.
+
+def plan_leads(rng: random.Random) -> list[NewContact]:
+    """The leads with no organization: every other one has an email, the rest a phone number."""
+    leads: list[NewContact] = []
+    for i, (name, title) in enumerate(UNATTACHED):
+        leads.append(
+            {
+                "name": name,
+                "email": f"{name.split()[0]}@mail.example".lower() if i % 2 == 0 else None,
+                "phone": f"+1 555 02{rng.randint(10, 99)}" if i % 2 == 1 else None,
+                "job_title": title,
+                "organization_id": None,
+                "status": "lead",
+            }
+        )
+    return leads
+
+
+def plan_deals(rng: random.Random, today: date, teams: list[list[NewContact]]) -> list[DealPlan]:
+    """Each deal's history, and most deals' main contact from the people at its organization."""
     plans: list[DealPlan] = []
     for (org_index, name, value), fate in zip(DEALS, FATES, strict=True):
         name = name.format(this_year=today.year, next_year=today.year + 1)
         plan = plan_deal(rng, today, fate, name, org_index, value)
-        team = people[org_index]
         if org_index == 0 and name in ("Annual subscription, 40 seats", "Training package"):
             plan.contact = 0  # Ana Ruiz, the main contact on 2 deals with Northwind Logistics
         elif rng.random() < 0.88:
-            plan.contact = rng.randrange(len(team))
+            plan.contact = rng.randrange(len(teams[org_index]))
         plans.append(plan)
+    return plans
 
-    # Contact statuses follow their deals: customers have won, qualified ones have deals open.
+
+def set_statuses(rng: random.Random, teams: list[list[NewContact]], plans: list[DealPlan]) -> None:
+    """Contact statuses follow their deals: customers have won, qualified ones have deals open.
+
+    A few more leads are qualified without a deal yet.
+    """
     for plan in plans:
         if plan.contact is None:
             continue
-        person = people[plan.organization][plan.contact]
+        person = teams[plan.organization][plan.contact]
         if plan.stage == "won":
             person["status"] = "customer"
         elif stages.is_open(plan.stage) and person["status"] == "lead":
             person["status"] = "qualified"
-    for team in people:
+    for team in teams:
         for person in team:
             if person["status"] == "lead" and rng.random() < 0.25:
                 person["status"] = "qualified"
 
-    contact_ids: list[list[int]] = []
-    contact_names: dict[int, str] = {}
-    for team in people:
-        ids = []
-        for person in team:
-            created = at(today - timedelta(days=rng.randint(400, 480)), rng)
-            new_id = conn.execute(
-                insert(contacts).values(**person, created_at=created, updated_at=created)
-            ).inserted_primary_key[0]
-            ids.append(new_id)
-            contact_names[new_id] = person["name"]
-        contact_ids.append(ids)
-    loose_ids = []
-    for person in unattached:
-        created = at(today - timedelta(days=rng.randint(3, 40)), rng)
-        new_id = conn.execute(
-            insert(contacts).values(**person, created_at=created, updated_at=created)
-        ).inserted_primary_key[0]
-        loose_ids.append(new_id)
-        contact_names[new_id] = person["name"]
 
-    # Positions: soonest close first in open columns, most recent first in Won and Lost.
-    positions: dict[int, float] = {}
+def insert_contacts(
+    conn: Connection, rng: random.Random, today: date, people: list[NewContact], *, days_ago: tuple[int, int]
+) -> list[SavedContact]:
+    """Save the people, each added a random number of days ago in that range."""
+    saved = []
+    for person in people:
+        created = at(today - timedelta(days=rng.randint(*days_ago)), rng)
+        new_id = insert_one(conn, contacts, **person, created_at=created, updated_at=created)
+        saved.append(SavedContact(new_id, person["name"]))
+    return saved
+
+
+def board_positions(plans: list[DealPlan]) -> list[float]:
+    """Each deal's position in its column on the board, in the order of the plans.
+
+    Soonest close first in open columns, most recent first in Won and Lost.
+    """
+    positions = [0.0] * len(plans)
     for stage in stages.KEYS:
         in_column = [i for i, plan in enumerate(plans) if plan.stage == stage]
-        if stages.is_open(stage):
-            in_column.sort(key=lambda i: (plans[i].close_date, i))
-        else:
-            in_column.sort(key=lambda i: (plans[i].close_date, i), reverse=True)
+        in_column.sort(key=lambda i: (plans[i].close_date, i), reverse=not stages.is_open(stage))
         for rank, i in enumerate(in_column):
             positions[i] = (rank + 1) * STEP
+    return positions
 
-    deal_ids: list[int] = []
-    for i, plan in enumerate(plans):
-        updated = plan.changes[-1].when if plan.changes else plan.created
-        new_id = conn.execute(
-            insert(deals).values(
+
+def insert_deals(
+    conn: Connection, plans: list[DealPlan], organization_ids: list[int], teams: list[list[SavedContact]]
+) -> list[int]:
+    ids = []
+    for plan, position in zip(plans, board_positions(plans), strict=True):
+        ids.append(
+            insert_one(
+                conn,
+                deals,
                 name=plan.name,
-                organization_id=org_ids[plan.organization],
-                contact_id=None if plan.contact is None else contact_ids[plan.organization][plan.contact],
+                organization_id=organization_ids[plan.organization],
+                contact_id=None if plan.contact is None else teams[plan.organization][plan.contact].id,
                 stage=plan.stage,
                 value=plan.value,
                 probability=stages.usual_probability(plan.stage),
                 close_date=plan.close_date,
-                position=positions[i],
+                position=position,
                 furthest_stage=plan.furthest,
                 created_at=plan.created,
-                updated_at=updated,
+                updated_at=plan.changes[-1].when if plan.changes else plan.created,
             )
-        ).inserted_primary_key[0]
-        deal_ids.append(new_id)
-
-    # Activities: stage-change entries from each history, then notes, calls and emails.
-    rows: list[dict] = []
-
-    def activity(kind: str, description: str, when: datetime, *, deal: int | None = None, contact: int | None = None, follow_up: date | None = None, done: bool = False, change: Change | None = None) -> None:
-        rows.append(
-            {
-                "type": kind,
-                "deal_id": deal,
-                "contact_id": contact,
-                "description": description,
-                "occurred_at": when,
-                "follow_up_date": follow_up,
-                "done": done,
-                "from_stage": change.from_stage if change else None,
-                "to_stage": change.to_stage if change else None,
-                "created_at": when,
-                "updated_at": when,
-            }
         )
+    return ids
 
+
+def activity(
+    kind: str,
+    description: str,
+    when: datetime,
+    *,
+    deal: int | None = None,
+    contact: int | None = None,
+    follow_up: date | None = None,
+    done: bool = False,
+    change: Change | None = None,
+) -> dict[str, object]:
+    """An activity's row, to insert with the others in one go."""
+    return {
+        "type": kind,
+        "deal_id": deal,
+        "contact_id": contact,
+        "description": description,
+        "occurred_at": when,
+        "follow_up_date": follow_up,
+        "done": done,
+        "from_stage": change.from_stage if change else None,
+        "to_stage": change.to_stage if change else None,
+        "created_at": when,
+        "updated_at": when,
+    }
+
+
+def first_name_on(plan: DealPlan, teams: list[list[SavedContact]]) -> str:
+    """Who activities on the deal mention: its main contact, or the team when it has none."""
+    return "the team" if plan.contact is None else teams[plan.organization][plan.contact].first_name
+
+
+def stage_changes(plans: list[DealPlan], deal_ids: list[int]) -> list[dict[str, object]]:
+    return [
+        activity("stage_change", "", change.when, deal=deal_id, change=change)
+        for plan, deal_id in zip(plans, deal_ids, strict=True)
+        for change in plan.changes
+    ]
+
+
+def deal_activities(
+    rng: random.Random, today: date, plans: list[DealPlan], deal_ids: list[int], teams: list[list[SavedContact]]
+) -> list[dict[str, object]]:
+    """Notes, calls and emails on most deals, between the day each was added and its close."""
+    rows = []
     for plan, deal_id in zip(plans, deal_ids, strict=True):
-        for change in plan.changes:
-            activity("stage_change", "", change.when, deal=deal_id, change=change)
-
-    def first_name(contact_id: int) -> str:
-        return contact_names[contact_id].split()[0]
-
-    def deal_first_name(i: int) -> str:
-        plan = plans[i]
-        return "the team" if plan.contact is None else first_name(contact_ids[plan.organization][plan.contact])
-
-    for i, (plan, deal_id) in enumerate(zip(plans, deal_ids, strict=True)):
         if rng.random() < 0.15:
             continue
         end = min(plan.close_date, today) if not stages.is_open(plan.stage) else today
@@ -455,45 +578,52 @@ def load_sample(conn: Connection) -> None:
         for _ in range(rng.randint(1, 3)):
             kind, text = rng.choice(DEAL_ACTIVITIES)
             day = start + timedelta(days=rng.randint(0, max((end - start).days, 0)))
-            activity(kind, text.format(first=deal_first_name(i)), at(day, rng), deal=deal_id)
+            rows.append(activity(kind, text.format(first=first_name_on(plan, teams)), at(day, rng), deal=deal_id))
+    return rows
 
-    all_contacts = [cid for ids in contact_ids for cid in ids] + loose_ids
-    for contact_id in all_contacts:
+
+def contact_activities(rng: random.Random, today: date, contact_ids: list[int]) -> list[dict[str, object]]:
+    """Notes, calls and emails on most contacts, over the past five months."""
+    rows = []
+    for contact_id in contact_ids:
         if rng.random() < 0.2:
             continue
         for _ in range(rng.randint(1, 2)):
             kind, text = rng.choice(CONTACT_ACTIVITIES)
             day = today - timedelta(days=rng.randint(1, 150))
-            activity(kind, text, at(day, rng), contact=contact_id)
+            rows.append(activity(kind, text, at(day, rng), contact=contact_id))
+    return rows
 
-    # Follow-ups go on open deals and on contacts at those deals' organizations.
+
+def follow_ups(
+    rng: random.Random, today: date, plans: list[DealPlan], deal_ids: list[int], teams: list[list[SavedContact]]
+) -> list[dict[str, object]]:
+    """Follow-ups go on open deals and on contacts at those deals' organizations."""
     open_deals = [i for i, plan in enumerate(plans) if stages.is_open(plan.stage)]
+    rows = []
     for n, (due_in, text, done, on_deal) in enumerate(FOLLOW_UPS):
         deal_index = open_deals[(n * 7) % len(open_deals)]
+        plan = plans[deal_index]
         logged = today - timedelta(days=rng.randint(1, 6) + max(0, -due_in))
+        due = today + timedelta(days=due_in)
         if on_deal:
-            activity(
-                rng.choice(["call", "email", "note"]),
-                text.format(first=deal_first_name(deal_index)),
-                at(logged, rng),
-                deal=deal_ids[deal_index],
-                follow_up=today + timedelta(days=due_in),
-                done=done,
+            kind = rng.choice(["call", "email", "note"])
+            description = text.format(first=first_name_on(plan, teams))
+            rows.append(
+                activity(kind, description, at(logged, rng), deal=deal_ids[deal_index], follow_up=due, done=done)
             )
         else:
-            plan = plans[deal_index]
-            contact_id = contact_ids[plan.organization][(n + 1) % len(contact_ids[plan.organization])]
-            activity(
-                "call",
-                text.format(first=first_name(contact_id)),
-                at(logged, rng),
-                contact=contact_id,
-                follow_up=today + timedelta(days=due_in),
-                done=done,
-            )
+            team = teams[plan.organization]
+            contact = team[(n + 1) % len(team)]
+            description = text.format(first=contact.first_name)
+            rows.append(activity("call", description, at(logged, rng), contact=contact.id, follow_up=due, done=done))
+    return rows
 
-    # A few from this morning and yesterday, so recent activity looks current.
-    activity("call", "Quick call to confirm the seat count", at(today, rng), contact=contact_ids[1][0])
-    activity("email", "Sent the agenda for next week's workshop", at(today - timedelta(days=1), rng), contact=contact_ids[3][0])
 
-    conn.execute(insert(activities), rows)
+def recent_activities(rng: random.Random, today: date, teams: list[list[SavedContact]]) -> list[dict[str, object]]:
+    """A few from this morning and yesterday, so recent activity looks current."""
+    yesterday = today - timedelta(days=1)
+    return [
+        activity("call", "Quick call to confirm the seat count", at(today, rng), contact=teams[1][0].id),
+        activity("email", "Sent the agenda for next week's workshop", at(yesterday, rng), contact=teams[3][0].id),
+    ]

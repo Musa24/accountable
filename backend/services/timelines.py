@@ -13,7 +13,11 @@ DEFAULT_LIMIT = 30
 def _page(conn: Connection, condition, offset: int, limit: int) -> dict:
     total = conn.scalar(select(func.count()).select_from(a).where(condition)) or 0
     rows = conn.execute(
-        select_with_names().where(condition).order_by(a.c.occurred_at.desc(), a.c.id.desc()).offset(min(offset, SQLITE_MAX_INT)).limit(limit)
+        select_with_names()
+        .where(condition)
+        .order_by(a.c.occurred_at.desc(), a.c.id.desc())
+        .offset(min(offset, SQLITE_MAX_INT))
+        .limit(limit)
     ).mappings()
     return {"items": [dict(row) for row in rows], "total": total, "offset": offset, "limit": limit}
 

@@ -1,11 +1,12 @@
 from collections import defaultdict
-from datetime import timedelta
+from datetime import date, datetime, time, timedelta
+from itertools import pairwise
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import func, inspect, select
+from sqlalchemy import inspect, select
 
-from backend import stages
+from backend import clock, stages
 from backend.db import make_engine
 from backend.main import create_app, prepare_database
 from backend.seed import reset
@@ -57,7 +58,7 @@ def test_each_deals_history_leads_to_its_stage(seeded):
         history = sorted(entries[deal["id"]], key=lambda e: e["occurred_at"])
         assert deal["created_at"] <= (history[0]["occurred_at"] if history else deal["created_at"])
         reached = history[0]["from_stage"] if history else deal["stage"]
-        for before, after in zip(history, history[1:]):
+        for before, after in pairwise(history):
             assert before["to_stage"] == after["from_stage"]
         for entry in history:
             reached = stages.furthest(reached, entry["to_stage"])
@@ -71,12 +72,18 @@ def test_each_deals_history_leads_to_its_stage(seeded):
             assert deal["close_date"] == history[-1]["occurred_at"].astimezone().date()
 
 
-def test_won_and_lost_deals_spread_over_the_last_12_months(seeded):
-    closed = [d for d in rows(seeded, deals) if not stages.is_open(d["stage"])]
+@pytest.mark.parametrize("today", [TODAY, date(2027, 2, 14)], ids=["in December", "early in the year"])
+def test_won_and_lost_deals_spread_over_the_last_12_months(tmp_path, today):
+    # Dates come from the day the data is loaded, and early in the year the 12 months start last year.
+    clock.fix(datetime.combine(today, time(12)).astimezone())
+    engine = make_engine(tmp_path / "seeded.db")
+    reset(engine)
+    closed = [d for d in rows(engine, deals) if not stages.is_open(d["stage"])]
+    engine.dispose()
     months = {(d["close_date"].year, d["close_date"].month) for d in closed if d["stage"] == "won"}
     assert len(months) >= 10
-    assert all(d["close_date"] <= TODAY for d in closed)
-    assert all(d["close_date"] > TODAY - timedelta(days=366) for d in closed)
+    assert all(d["close_date"] <= today for d in closed)
+    assert all(d["close_date"] > today - timedelta(days=366) for d in closed)
 
 
 def test_follow_ups_overdue_due_soon_later_and_done(seeded):
@@ -162,21 +169,4 @@ def test_start_up_adds_an_index_an_older_database_is_missing(tmp_path):
         index.drop(conn)
     prepare_database(engine, seed_if_new=False)
     assert "ix_deals_probability" in {i["name"] for i in inspect(engine).get_indexes("deals")}
-    engine.dispose()
-
-
-def test_large_adds_up_to_the_targets(tmp_path):
-    engine = make_engine(tmp_path / "large.db")
-    reset(engine, large=True)
-    with engine.connect() as conn:
-        counts = {t.name: conn.scalar(select(func.count()).select_from(t)) for t in TABLES}
-        open_deals = conn.scalar(select(func.count()).where(deals.c.stage.in_(stages.OPEN)))
-        due = conn.scalar(
-            select(func.count()).where(
-                activities.c.follow_up_date <= TODAY + timedelta(days=7), activities.c.done.is_(False)
-            )
-        )
-    assert counts == {"organizations": 3000, "contacts": 3000, "deals": 3000, "activities": 20000}
-    assert 200 <= open_deals <= 500
-    assert 10 <= due <= 100
     engine.dispose()

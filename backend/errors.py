@@ -76,7 +76,12 @@ def validation_errors(errors: list[dict]) -> dict[str, str]:
     return result
 
 
-RECORD_NAMES = {"organization_id": "Organization", "contact_id": "Contact", "deal_id": "Deal", "activity_id": "Activity"}
+RECORD_NAMES = {
+    "organization_id": "Organization",
+    "contact_id": "Contact",
+    "deal_id": "Deal",
+    "activity_id": "Activity",
+}
 
 
 def _bad_address(errors: list[dict]) -> str | None:

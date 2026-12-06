@@ -51,13 +51,13 @@ def board(conn: Connection) -> dict:
                 "cards": column_cards,
             }
         )
-    open_columns = [column for column in columns if column["open"]]
-    open_weighted = sum(card["value"] * card["probability"] for key in stages.OPEN for card in cards[key])
+    open_cards = [card for key in stages.OPEN for card in cards[key]]
+    open_weighted = sum(card["value"] * card["probability"] for card in open_cards)
     return {
         "columns": columns,
         "totals": {
-            "count": sum(column["count"] for column in open_columns),
-            "value": sum(column["value"] for column in open_columns),
+            "count": len(open_cards),
+            "value": sum(card["value"] for card in open_cards),
             "expected_revenue": (open_weighted + 50) // 100,
         },
         "closed_days": CLOSED_DAYS,

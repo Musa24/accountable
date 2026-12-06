@@ -35,7 +35,8 @@ export function ConfirmDialog({
         <AlertDialog.Overlay className="fixed inset-0 z-50 bg-ink/40" />
         <AlertDialog.Content
           onCloseAutoFocus={returnFocus}
-          className="fixed top-1/2 left-1/2 z-50 w-[calc(100vw-48px)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-panel bg-panel p-7 focus:outline-none">
+          className="fixed top-1/2 left-1/2 z-50 w-[calc(100vw-48px)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-panel bg-panel p-7 focus:outline-none"
+        >
           <AlertDialog.Title className="text-lg font-semibold">{title}</AlertDialog.Title>
           <AlertDialog.Description className="mt-2 text-[15px] text-ink">{description}</AlertDialog.Description>
           <div className="mt-6 flex justify-end gap-3">

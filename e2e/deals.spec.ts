@@ -38,7 +38,9 @@ test("add a deal; the main contact picker lists only that organization's contact
 test('search, sort and page; the stage filter with Open and Late', async ({ page }) => {
   await page.goto('/deals')
   await search(page, 'deals', 'subscription')
-  await expect.poll(async () => (await columnTexts(page, 'Deals', 'Name')).every((n) => /subscription/i.test(n))).toBe(true)
+  await expect
+    .poll(async () => (await columnTexts(page, 'Deals', 'Name')).every((n) => /subscription/i.test(n)))
+    .toBe(true)
   await search(page, 'deals', '')
 
   await sortBy(page, 'Deals', 'Value (USD)', 'asc')
@@ -52,7 +54,9 @@ test('search, sort and page; the stage filter with Open and Late', async ({ page
   await stage.selectOption('late')
   await expect(page).toHaveURL(/stage=late/)
   await expect(page).not.toHaveURL(/page=2/)
-  await expect.poll(async () => (await columnTexts(page, 'Deals', 'Close date')).every((t) => /Late/.test(t))).toBe(true)
+  await expect
+    .poll(async () => (await columnTexts(page, 'Deals', 'Close date')).every((t) => /Late/.test(t)))
+    .toBe(true)
   expect(await rows(page, 'Deals').count()).toBeGreaterThanOrEqual(3)
 
   await stage.selectOption('open')

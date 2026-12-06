@@ -25,7 +25,10 @@ const COLUMNS: TableColumn<Deal>[] = [
     header: 'Name',
     className: 'min-w-44',
     cell: (row) => (
-      <Link to={`/deals/${row.id}`} className="font-semibold text-ink no-underline hover:text-cerulean-dark hover:underline">
+      <Link
+        to={`/deals/${row.id}`}
+        className="font-semibold text-ink no-underline hover:text-cerulean-dark hover:underline"
+      >
         {row.name}
       </Link>
     ),
@@ -116,7 +119,10 @@ export function DealsTable({ prefix, organizationId, contactId, onAdd }: Props) 
 
   const filter = state.filters.stage
   const add = onAdd ? <Button onClick={onAdd}>Add deal</Button> : undefined
-  let empty: { message: string; action?: ReactNode } = { message: emptyMessage(filter), action: filter ? undefined : add }
+  let empty: { message: string; action?: ReactNode } = {
+    message: emptyMessage(filter),
+    action: filter ? undefined : add,
+  }
   if (organizationId !== undefined) empty = { message: 'No deals with this organization yet', action: add }
   if (contactId !== undefined) empty = { message: 'Not the main contact on any deals', action: add }
 

@@ -9,7 +9,10 @@ export function NotFoundPage({ what = 'Page' }: { what?: string }) {
       <p className="mt-2 text-[15px] text-muted">
         {what === 'Page' ? "There's nothing at this address." : `This ${what.toLowerCase()} may have been deleted.`}
       </p>
-      <Link to="/" className="mt-6 inline-flex rounded-full bg-green px-[18px] py-2.5 font-semibold text-ink no-underline hover:brightness-95">
+      <Link
+        to="/"
+        className="mt-6 inline-flex rounded-full bg-green px-[18px] py-2.5 font-semibold text-ink no-underline hover:brightness-95"
+      >
         Go to the dashboard
       </Link>
     </div>

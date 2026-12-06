@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router'
 import { isNotFound } from '../api/client.ts'
 import { useDeal } from '../api/hooks.ts'
+import type { Deal } from '../api/types.ts'
 import { DealForm } from '../components/forms/DealForm.tsx'
 import { PageHeader } from '../components/layout/PageHeader.tsx'
 import { ChangeStage, StageRow } from '../components/records/ChangeStage.tsx'
@@ -12,6 +13,36 @@ import { Panel } from '../components/ui/Panel.tsx'
 import { date, isoDay, money, percent } from '../lib/format.ts'
 import { NotFoundPage } from './NotFoundPage.tsx'
 import { EditDelete, usePageDialog, useRecordId } from './recordPage.tsx'
+
+/** The deal's fields, in the Details panel. */
+function DealDetails({ deal }: { deal: Deal }) {
+  return (
+    <DetailList
+      items={[
+        {
+          label: 'Organization',
+          value: (
+            <Link to={`/organizations/${deal.organization_id}`} className="link">
+              {deal.organization_name}
+            </Link>
+          ),
+        },
+        {
+          label: 'Main contact',
+          value:
+            deal.contact_id !== null ? (
+              <Link to={`/contacts/${deal.contact_id}`} className="link">
+                {deal.contact_name}
+              </Link>
+            ) : (
+              <Empty>No main contact</Empty>
+            ),
+        },
+        { label: 'Added', value: <span className="num">{date(isoDay(new Date(deal.created_at)))}</span> },
+      ]}
+    />
+  )
+}
 
 export function DealPage() {
   const id = useRecordId()
@@ -58,30 +89,7 @@ export function DealPage() {
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] items-start gap-6 max-[1180px]:grid-cols-1">
         <Panel title="Details" titleId="deal-details">
-          <DetailList
-            items={[
-              {
-                label: 'Organization',
-                value: (
-                  <Link to={`/organizations/${deal.organization_id}`} className="link">
-                    {deal.organization_name}
-                  </Link>
-                ),
-              },
-              {
-                label: 'Main contact',
-                value:
-                  deal.contact_id !== null ? (
-                    <Link to={`/contacts/${deal.contact_id}`} className="link">
-                      {deal.contact_name}
-                    </Link>
-                  ) : (
-                    <Empty>No main contact</Empty>
-                  ),
-              },
-              { label: 'Added', value: <span className="num">{date(isoDay(new Date(deal.created_at)))}</span> },
-            ]}
-          />
+          <DealDetails deal={deal} />
         </Panel>
         <Panel title="Timeline" titleId="deal-timeline">
           <Timeline kind="deal" id={deal.id} />

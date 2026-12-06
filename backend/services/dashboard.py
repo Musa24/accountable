@@ -5,6 +5,8 @@ covers deals added in the last 12 months, from this date a year ago, by created_
 """
 
 from datetime import date, datetime, time, timedelta
+from itertools import pairwise
+from typing import TypedDict
 
 from sqlalchemy import Connection, case, func, select
 
@@ -43,6 +45,13 @@ def share(part: int, whole: int) -> int | None:
     if whole == 0:
         return None
     return (200 * part + whole) // (2 * whole)
+
+
+class FunnelRow(TypedDict):
+    stage: str
+    count: int
+    value: int
+    share_of_previous: int | None
 
 
 def _months(conn: Connection, first: date, end: date) -> list[dict]:
@@ -111,16 +120,22 @@ def _funnel(conn: Connection, since: datetime) -> dict:
         )
     ).one()
 
-    rows = []
+    rows: list[FunnelRow] = []
     for i, key in enumerate(stages.FURTHEST_ORDER[:-1]):
         reached = [by_furthest[k] for k in stages.FURTHEST_ORDER[i:] if k in by_furthest]
-        rows.append({"stage": key, "count": sum(r.count for r in reached), "value": sum(r.value for r in reached)})
-    rows.append({"stage": "won", "count": won.count, "value": won.value})
-    for i, row in enumerate(rows):
-        row["share_of_previous"] = share(row["value"], rows[i - 1]["value"]) if i else None
+        count, value = sum(r.count for r in reached), sum(r.value for r in reached)
+        rows.append({"stage": key, "count": count, "value": value, "share_of_previous": None})
+    rows.append({"stage": "won", "count": won.count, "value": won.value, "share_of_previous": None})
+    for previous, row in pairwise(rows):
+        row["share_of_previous"] = share(row["value"], previous["value"])
 
     value_added = rows[0]["value"]
-    return {"rows": rows, "value_added": value_added, "value_won": won.value, "won_share": share(won.value, value_added)}
+    return {
+        "rows": rows,
+        "value_added": value_added,
+        "value_won": won.value,
+        "won_share": share(won.value, value_added),
+    }
 
 
 def _follow_ups(conn: Connection, today: date) -> dict:
@@ -174,7 +189,12 @@ def dashboard(conn: Connection) -> dict:
         "expected_revenue": _expected(sum(s["weighted"] for s in open_stages)),
         "months": months,
         "pipeline_by_stage": [
-            {"stage": s["stage"], "value": s["value"], "count": s["count"], "expected_revenue": _expected(s["weighted"])}
+            {
+                "stage": s["stage"],
+                "value": s["value"],
+                "count": s["count"],
+                "expected_revenue": _expected(s["weighted"]),
+            }
             for s in open_stages
         ],
         "funnel": _funnel(conn, since),

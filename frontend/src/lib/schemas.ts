@@ -54,16 +54,14 @@ export const contactSchema = z
     organization: option.nullable(),
     status: z.enum(STATUSES),
   })
-  .transform(
-    (v): ContactInput => ({
-      name: v.name,
-      email: blankToNull(v.email),
-      phone: v.phone,
-      job_title: v.job_title,
-      organization_id: v.organization?.id ?? null,
-      status: v.status,
-    }),
-  )
+  .transform((v): ContactInput => ({
+    name: v.name,
+    email: blankToNull(v.email),
+    phone: v.phone,
+    job_title: v.job_title,
+    organization_id: v.organization?.id ?? null,
+    status: v.status,
+  }))
 export type ContactValues = z.input<typeof contactSchema>
 
 // Deal
@@ -98,17 +96,15 @@ export const dealSchema = z
     ),
     close_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: MESSAGES.closeDate }),
   })
-  .transform(
-    (v): DealInput => ({
-      name: v.name,
-      organization_id: v.organization!.id,
-      contact_id: v.contact?.id ?? null,
-      stage: v.stage,
-      value: readWholeNumber(v.value)!,
-      probability: readWholeNumber(v.probability.replace('%', ''))!,
-      close_date: v.close_date,
-    }),
-  )
+  .transform((v): DealInput => ({
+    name: v.name,
+    organization_id: v.organization!.id,
+    contact_id: v.contact?.id ?? null,
+    stage: v.stage,
+    value: readWholeNumber(v.value)!,
+    probability: readWholeNumber(v.probability.replace('%', ''))!,
+    close_date: v.close_date,
+  }))
 export type DealValues = z.input<typeof dealSchema>
 
 // Activity
@@ -126,15 +122,13 @@ export const activitySchema = z
     follow_up_date: z.string(),
     done: z.boolean(),
   })
-  .transform(
-    (v): Omit<ActivityInput, 'contact_id' | 'deal_id'> => ({
-      type: v.type,
-      description: v.description,
-      occurred_at: new Date(v.occurred_at).toISOString(),
-      follow_up_date: v.follow_up_date || null,
-      done: v.follow_up_date ? v.done : false,
-    }),
-  )
+  .transform((v): Omit<ActivityInput, 'contact_id' | 'deal_id'> => ({
+    type: v.type,
+    description: v.description,
+    occurred_at: new Date(v.occurred_at).toISOString(),
+    follow_up_date: v.follow_up_date || null,
+    done: v.follow_up_date ? v.done : false,
+  }))
 export type ActivityValues = z.input<typeof activitySchema>
 
 /** The backend names some fields differently from the forms. */

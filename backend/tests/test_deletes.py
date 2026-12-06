@@ -33,7 +33,10 @@ def northwind(client, make):
 
 def counts(engine):
     with engine.connect() as conn:
-        return {t.name: conn.scalar(select(func.count()).select_from(t)) for t in (organizations, contacts, deals, activities)}
+        return {
+            t.name: conn.scalar(select(func.count()).select_from(t))
+            for t in (organizations, contacts, deals, activities)
+        }
 
 
 def test_organization_preview_counts(client, northwind):
@@ -90,8 +93,5 @@ def test_deleting_or_previewing_a_missing_record_gets_a_404(client, kind):
 
 
 def test_foreign_keys_are_on(engine):
-    with pytest.raises(IntegrityError):
-        with engine.begin() as conn:
-            conn.execute(
-                insert(activities).values(type="note", deal_id=999, description="x", occurred_at=NOON)
-            )
+    with pytest.raises(IntegrityError), engine.begin() as conn:
+        conn.execute(insert(activities).values(type="note", deal_id=999, description="x", occurred_at=NOON))

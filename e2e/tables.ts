@@ -51,6 +51,11 @@ export async function sortBy(page: Page, tableName: string, heading: string, ord
 
 export async function expectSortedNumbers(page: Page, tableName: string, heading: string, order: 'asc' | 'desc') {
   await expect
-    .poll(async () => isSorted((await columnTexts(page, tableName, heading)).map(figure).filter((n) => !Number.isNaN(n)), order))
+    .poll(async () =>
+      isSorted(
+        (await columnTexts(page, tableName, heading)).map(figure).filter((n) => !Number.isNaN(n)),
+        order,
+      ),
+    )
     .toBe(true)
 }

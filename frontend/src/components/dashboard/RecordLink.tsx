@@ -3,7 +3,10 @@ import { Link } from 'react-router'
 import type { Activity } from '../../api/types.ts'
 
 /** The contact or deal an activity is on, as a link. */
-export function RecordLink({ item, icon = true }: {
+export function RecordLink({
+  item,
+  icon = true,
+}: {
   item: Pick<Activity, 'contact_id' | 'contact_name' | 'deal_id' | 'deal_name'>
   icon?: boolean
 }) {

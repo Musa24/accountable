@@ -14,7 +14,11 @@ function Item({ item, today, onDone }: { item: FollowUp; today: string; onDone: 
   // Ticked at once; the follow-up leaves the list when the dashboard refetches after the save.
   const [ticked, setTicked] = useState(false)
   const overdue = item.due_in < 0
-  const tone = overdue ? 'font-semibold text-raspberry-dark' : item.due_in === 0 ? 'font-semibold text-ink' : 'text-muted'
+  const tone = overdue
+    ? 'font-semibold text-raspberry-dark'
+    : item.due_in === 0
+      ? 'font-semibold text-ink'
+      : 'text-muted'
 
   return (
     <li className="grid grid-cols-[18px_minmax(0,1fr)_auto] items-start gap-3 py-[7px]">
@@ -51,7 +55,13 @@ function Item({ item, today, onDone }: { item: FollowUp; today: string; onDone: 
   )
 }
 
-function Group({ heading, id, items, today, onDone }: {
+function Group({
+  heading,
+  id,
+  items,
+  today,
+  onDone,
+}: {
   heading: string
   id: string
   items: FollowUp[]
@@ -79,7 +89,11 @@ function Group({ heading, id, items, today, onDone }: {
  * that, so a long list doesn't stretch the row. Ticking Done takes one off; the focus then goes
  * to the next one.
  */
-export function FollowUps({ followUps, today, className = '' }: {
+export function FollowUps({
+  followUps,
+  today,
+  className = '',
+}: {
   followUps: Dashboard['follow_ups']
   today: string
   className?: string

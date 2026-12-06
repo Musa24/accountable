@@ -40,8 +40,8 @@ def test_in_january_last_month_is_december_of_the_year_before(client, make):
     body = dashboard(client)
     assert body["revenue_won"] == {"this_month": 4_000, "last_month": 6_000}
     assert body["deals_won"] == {"this_month": 1, "last_month": 1}
-    assert [m["month"] for m in body["months"]][0] == "2026-02"
-    assert [m["month"] for m in body["months"]][-1] == "2027-01"
+    months = [m["month"] for m in body["months"]]
+    assert (months[0], months[-1]) == ("2026-02", "2027-01")
 
 
 def test_open_pipeline_late_count_and_expected_revenue_rounded_once(client, make):
@@ -155,7 +155,9 @@ def test_recent_activity_is_the_10_newest_with_stage_changes_and_without_future_
             description=f"{hours} hours ago",
             occurred_at=(NOON - timedelta(hours=hours)).isoformat(),
         )
-    make.activity(contact_id=contact["id"], description="Planned call", occurred_at=(NOON + timedelta(days=1)).isoformat())
+    make.activity(
+        contact_id=contact["id"], description="Planned call", occurred_at=(NOON + timedelta(days=1)).isoformat()
+    )
     deal = make.deal(name="Renewal 2027")
     assert client.patch(f"/api/deals/{deal['id']}", json={"stage": "qualified"}).status_code == 200
 

@@ -77,7 +77,9 @@ test('the tiles, funnel, both charts, pipeline by stage, follow-ups and recent a
   await expect(revenue).toBeVisible()
   await expect(revenue).toHaveAccessibleDescription(new RegExp(`^\\${money(total)} won from `))
   await expect(panel(page, 'Revenue won by month')).toContainText(`${money(total)} in 12 months`)
-  await expect(revenue.locator('.recharts-xAxis-tick-labels text')).toHaveText(data.months.map((m) => monthShort(m.month)))
+  await expect(revenue.locator('.recharts-xAxis-tick-labels text')).toHaveText(
+    data.months.map((m) => monthShort(m.month)),
+  )
 
   const won = data.months.reduce((sum, m) => sum + m.won, 0)
   const lost = data.months.reduce((sum, m) => sum + m.lost, 0)
@@ -102,7 +104,12 @@ test('marking a deal won adds its value and one deal to this month, and shows in
   request,
 }) => {
   const org = await makeOrganization(request, { name: unique('Larch Mills') })
-  const deal = await makeDeal(request, { name: unique('Saw line'), organization_id: org.id, stage: 'negotiation', value: 12_345 })
+  const deal = await makeDeal(request, {
+    name: unique('Saw line'),
+    organization_id: org.id,
+    stage: 'negotiation',
+    value: 12_345,
+  })
   const before = await dashboardData(request)
 
   await page.goto('/')
@@ -173,7 +180,10 @@ test("hovering or focusing a chart shows that month's figures", async ({ page, r
   const lastMonth = months[months.length - 2]
   const revenue = page.getByRole('application', { name: 'Revenue won by month' })
   const chart = (await revenue.boundingBox())!
-  const tick = (await revenue.locator('.recharts-xAxis-tick-labels text').filter({ hasText: monthShort(lastMonth.month) }).boundingBox())!
+  const tick = (await revenue
+    .locator('.recharts-xAxis-tick-labels text')
+    .filter({ hasText: monthShort(lastMonth.month) })
+    .boundingBox())!
   await page.mouse.move(tick.x + tick.width / 2, chart.y + chart.height / 2)
   const revenueTip = panel(page, 'Revenue won by month').locator('.recharts-tooltip-wrapper')
   await expect(revenueTip).toContainText(monthLong(lastMonth.month))

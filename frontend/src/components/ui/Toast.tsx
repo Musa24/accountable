@@ -32,7 +32,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             }`}
           >
             <RadixToast.Description>{item.message}</RadixToast.Description>
-            <RadixToast.Close aria-label="Dismiss" className="inline-grid size-6 place-items-center rounded-full hover:bg-white/15">
+            <RadixToast.Close
+              aria-label="Dismiss"
+              className="inline-grid size-6 place-items-center rounded-full hover:bg-white/15"
+            >
               <X size={14} aria-hidden="true" />
             </RadixToast.Close>
           </RadixToast.Root>

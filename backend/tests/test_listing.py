@@ -70,21 +70,60 @@ def test_percent_and_underscore_are_taken_literally(client, make):
 SORTS = {
     "/api/organizations": ["name", "industry", "website", "contact_count", "open_deal_count", "open_pipeline"],
     "/api/contacts": ["name", "organization", "job_title", "email", "phone", "status"],
-    "/api/deals": ["name", "organization", "contact", "stage", "value", "probability", "expected_revenue", "close_date"],
+    "/api/deals": [
+        "name",
+        "organization",
+        "contact",
+        "stage",
+        "value",
+        "probability",
+        "expected_revenue",
+        "close_date",
+    ],
 }
 
 
 @pytest.fixture
 def varied(make):
-    orgs = [make.org(name=n, industry=i, website=w) for n, i, w in [("Bravo", "Retail", "b.example"), ("alpha", "Software", "a.example"), ("Charlie", "Banking", "c.example")]]
+    orgs = [
+        make.org(name=n, industry=i, website=w)
+        for n, i, w in [
+            ("Bravo", "Retail", "b.example"),
+            ("alpha", "Software", "a.example"),
+            ("Charlie", "Banking", "c.example"),
+        ]
+    ]
     people = [
-        make.contact(name="Zed", organization_id=orgs[0]["id"], job_title="CEO", email="z@b.example", phone="3", status="customer"),
-        make.contact(name="amy", organization_id=orgs[1]["id"], job_title="Analyst", email="a@a.example", phone="1", status="lead"),
-        make.contact(name="Max", organization_id=orgs[2]["id"], job_title="Buyer", email="m@c.example", phone="2", status="qualified"),
+        make.contact(
+            name="Zed",
+            organization_id=orgs[0]["id"],
+            job_title="CEO",
+            email="z@b.example",
+            phone="3",
+            status="customer",
+        ),
+        make.contact(
+            name="amy",
+            organization_id=orgs[1]["id"],
+            job_title="Analyst",
+            email="a@a.example",
+            phone="1",
+            status="lead",
+        ),
+        make.contact(
+            name="Max",
+            organization_id=orgs[2]["id"],
+            job_title="Buyer",
+            email="m@c.example",
+            phone="2",
+            status="qualified",
+        ),
     ]
     make.deal(orgs[0]["id"], name="Deal B", contact_id=people[0]["id"], stage="won", value=30, close_date="2026-12-20")
     make.deal(orgs[1]["id"], name="deal a", contact_id=people[1]["id"], stage="new", value=10, close_date="2026-12-10")
-    make.deal(orgs[2]["id"], name="Deal C", contact_id=people[2]["id"], stage="proposal", value=20, close_date="2026-12-01")
+    make.deal(
+        orgs[2]["id"], name="Deal C", contact_id=people[2]["id"], stage="proposal", value=20, close_date="2026-12-01"
+    )
 
 
 @pytest.mark.parametrize(("path", "sort"), [(p, s) for p, sorts in SORTS.items() for s in sorts])

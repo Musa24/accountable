@@ -19,5 +19,12 @@ export default defineConfig({
     // A guard against a hung test (the default is 5 s). The slowest tests take under 1 s, but one went
     // past 5 s while the machine was swapping heavily.
     testTimeout: 15_000,
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**'],
+      reporter: [['text', { skipFull: true }], 'text-summary'],
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
   },
 })

@@ -17,7 +17,17 @@ export function DetailList({ items }: { items: { label: string; value: ReactNode
 }
 
 /** A figure in a white tile, such as "Open pipeline (USD)  $84,000". */
-export function FigureTile({ label, value, detail, title }: { label: string; value: ReactNode; detail?: ReactNode; title?: string }) {
+export function FigureTile({
+  label,
+  value,
+  detail,
+  title,
+}: {
+  label: string
+  value: ReactNode
+  detail?: ReactNode
+  title?: string
+}) {
   return (
     <div className="rounded-tile bg-panel px-5 py-4">
       <p className="text-[13px] font-semibold text-muted">{label}</p>

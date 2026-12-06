@@ -64,41 +64,54 @@ export function readTableState(search: URLSearchParams, config: TableConfig): Ta
 
 /**
  * The address after a change. Other parameters, such as another table's, are kept.
- * A new search, sort, filter or page size goes back to page 1.
+ * A new search, sort, order, filter or page size goes back to page 1.
  */
 export function writeTableState(search: URLSearchParams, config: TableConfig, change: TableChange): URLSearchParams {
-  const current = readTableState(search, config)
-  const filters = { ...current.filters }
-  for (const [key, value] of Object.entries(change.filters ?? {})) {
-    if (value === null || value === '') delete filters[key]
-    else filters[key] = value
-  }
-  const resetsPage =
-    (change.q !== undefined && change.q.trim() !== current.q) ||
-    (change.sort !== undefined && change.sort !== current.sort) ||
-    (change.order !== undefined && change.order !== current.order) ||
-    (change.pageSize !== undefined && change.pageSize !== current.pageSize) ||
-    change.filters !== undefined
-  const next: TableState = {
+  const next = applyChange(readTableState(search, config), change)
+  return putTableState(search, config, next)
+}
+
+function applyChange(current: TableState, change: TableChange): TableState {
+  return {
     q: (change.q ?? current.q).trim(),
     sort: change.sort ?? current.sort,
     order: change.order ?? current.order,
     pageSize: change.pageSize ?? current.pageSize,
-    page: change.page ?? (resetsPage ? 1 : current.page),
-    filters,
+    page: change.page ?? (showsOtherRows(current, change) ? 1 : current.page),
+    filters: applyFilters(current.filters, change.filters),
   }
+}
 
+/** A null or empty value turns the filter off. */
+function applyFilters(current: Record<string, string>, change: TableChange['filters']): Record<string, string> {
+  const filters = { ...current }
+  for (const [key, value] of Object.entries(change ?? {})) {
+    if (value === null || value === '') delete filters[key]
+    else filters[key] = value
+  }
+  return filters
+}
+
+/** Whether the change gives a different list of rows, so the current page number no longer means anything. */
+function showsOtherRows(current: TableState, change: TableChange): boolean {
+  const differs = (key: 'sort' | 'order' | 'pageSize') => change[key] !== undefined && change[key] !== current[key]
+  const newSearch = change.q !== undefined && change.q.trim() !== current.q
+  return newSearch || differs('sort') || differs('order') || differs('pageSize') || change.filters !== undefined
+}
+
+/** The address with the state in it, leaving out the defaults. */
+function putTableState(search: URLSearchParams, config: TableConfig, state: TableState): URLSearchParams {
   const out = new URLSearchParams(search)
   const put = (key: string, value: string, fallback: string) => {
     if (value === fallback) out.delete(name(config, key))
     else out.set(name(config, key), value)
   }
-  put('q', next.q, '')
-  put('sort', next.sort, config.sorts[0])
-  put('order', next.order, DEFAULT_ORDER)
-  put('page', String(next.page), '1')
-  put('page_size', String(next.pageSize), String(DEFAULT_PAGE_SIZE))
-  for (const key of Object.keys(config.filters ?? {})) put(key, filters[key] ?? '', '')
+  put('q', state.q, '')
+  put('sort', state.sort, config.sorts[0])
+  put('order', state.order, DEFAULT_ORDER)
+  put('page', String(state.page), '1')
+  put('page_size', String(state.pageSize), String(DEFAULT_PAGE_SIZE))
+  for (const key of Object.keys(config.filters ?? {})) put(key, state.filters[key] ?? '', '')
   return out
 }
 

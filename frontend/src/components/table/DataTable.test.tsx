@@ -54,3 +54,39 @@ it('shows a row for each record', () => {
   expect(screen.getAllByRole('row')).toHaveLength(3)
   expect(screen.getByRole('cell', { name: 'Pilot' })).toBeInTheDocument()
 })
+
+it('ends each row with its actions, under a heading only screen readers hear', () => {
+  render(
+    <DataTable
+      caption="Deals"
+      columns={COLUMNS}
+      rows={ROWS}
+      sort="name"
+      order="asc"
+      onSort={() => {}}
+      actions={(row) => <button type="button">Edit {row.name}</button>}
+    />,
+  )
+  expect(screen.getByRole('columnheader', { name: 'Actions' })).toBeInTheDocument()
+  expect(screen.getByRole('row', { name: /Pilot/ })).toContainElement(
+    screen.getByRole('button', { name: 'Edit Pilot' }),
+  )
+})
+
+it('shows a column that cannot be sorted as a plain heading', () => {
+  const columns: TableColumn<Row>[] = [COLUMNS[0], { ...COLUMNS[1], sortable: false }]
+  render(<DataTable caption="Deals" columns={columns} rows={ROWS} sort="name" order="asc" onSort={() => {}} />)
+  expect(heading(/Value/)).not.toHaveAttribute('aria-sort')
+  expect(screen.queryByRole('button', { name: 'Value (USD)' })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Name' })).toBeInTheDocument()
+})
+
+it('marks the table busy while its next rows load', () => {
+  const { rerender } = render(
+    <DataTable caption="Deals" columns={COLUMNS} rows={ROWS} sort="name" order="asc" onSort={() => {}} />,
+  )
+  expect(screen.getByRole('table', { name: 'Deals' })).not.toHaveAttribute('aria-busy')
+
+  rerender(<DataTable caption="Deals" columns={COLUMNS} rows={ROWS} sort="name" order="asc" onSort={() => {}} busy />)
+  expect(screen.getByRole('table', { name: 'Deals' })).toHaveAttribute('aria-busy', 'true')
+})

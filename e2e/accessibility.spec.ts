@@ -16,7 +16,11 @@ async function expectNoSeriousIssues(page: Page, where: string) {
   const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze()
   const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
   const report = serious.map(
-    (v) => `${v.id} (${v.impact}): ${v.help}\n${v.nodes.slice(0, 5).map((n) => `    ${n.target.join(' ')}: ${n.failureSummary?.split('\n').slice(1).join(' ')}`).join('\n')}`,
+    (v) =>
+      `${v.id} (${v.impact}): ${v.help}\n${v.nodes
+        .slice(0, 5)
+        .map((n) => `    ${n.target.join(' ')}: ${n.failureSummary?.split('\n').slice(1).join(' ')}`)
+        .join('\n')}`,
   )
   expect(report, `axe on ${where}`).toEqual([])
 }
@@ -42,7 +46,11 @@ async function makeRecords(request: APIRequestContext): Promise<Records> {
 
 const SCREENS: { name: string; path: (r: Records) => string; ready: (page: Page) => Locator }[] = [
   { name: 'Dashboard', path: () => '/', ready: (page) => page.locator('main svg.recharts-surface').nth(1) },
-  { name: 'Pipeline', path: () => '/pipeline', ready: (page) => page.locator('[aria-roledescription="movable deal"]').first() },
+  {
+    name: 'Pipeline',
+    path: () => '/pipeline',
+    ready: (page) => page.locator('[aria-roledescription="movable deal"]').first(),
+  },
   { name: 'Organizations', path: () => '/organizations', ready: (page) => rows(page, 'Organizations').first() },
   { name: 'Contacts', path: () => '/contacts', ready: (page) => rows(page, 'Contacts').first() },
   { name: 'Deals', path: () => '/deals', ready: (page) => rows(page, 'Deals').first() },
@@ -61,7 +69,11 @@ const SCREENS: { name: string; path: (r: Records) => string; ready: (page: Page)
     path: (r) => `/deals/${r.deal}`,
     ready: (page) => page.getByRole('list', { name: 'Timeline entries' }).getByRole('listitem').first(),
   },
-  { name: 'Page not found', path: () => '/no-such-page', ready: (page) => page.getByRole('heading', { name: 'Page not found' }) },
+  {
+    name: 'Page not found',
+    path: () => '/no-such-page',
+    ready: (page) => page.getByRole('heading', { name: 'Page not found' }),
+  },
 ]
 
 test.describe('every screen', () => {
@@ -144,7 +156,10 @@ test.describe('forms and dialogs', () => {
   test('editing and deleting a timeline entry', async ({ page, request }) => {
     const records = await makeRecords(request)
     await page.goto(`/deals/${records.deal}`)
-    const entry = page.getByRole('list', { name: 'Timeline entries' }).getByRole('listitem').filter({ hasText: 'Sent the audit plan' })
+    const entry = page
+      .getByRole('list', { name: 'Timeline entries' })
+      .getByRole('listitem')
+      .filter({ hasText: 'Sent the audit plan' })
 
     await entry.getByRole('button', { name: /^Edit note/ }).click()
     const edit = page.getByRole('dialog', { name: 'Edit note' })

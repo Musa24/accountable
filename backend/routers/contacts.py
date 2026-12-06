@@ -9,9 +9,7 @@ router = APIRouter()
 
 
 @router.get("/contacts")
-def list_contacts(
-    conn: Conn, params: Params, status: str | None = None, organization_id: FilterId = None
-) -> dict:
+def list_contacts(conn: Conn, params: Params, status: str | None = None, organization_id: FilterId = None) -> dict:
     return service.list_contacts(conn, params, status=status, organization_id=organization_id)
 
 

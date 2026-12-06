@@ -15,14 +15,15 @@ const DATE_LABEL = { won: 'Won', lost: 'Lost' } as const
 export const CardBody = memo(function CardBody({ card, lifted = false }: { card: Card; lifted?: boolean }) {
   const label = card.stage === 'won' || card.stage === 'lost' ? DATE_LABEL[card.stage] : 'Closes'
   return (
-    <div
-      className={`rounded-card bg-panel px-3.5 py-[13px] text-left ${lifted ? 'shadow-lifted' : ''}`}
-    >
+    <div className={`rounded-card bg-panel px-3.5 py-[13px] text-left ${lifted ? 'shadow-lifted' : ''}`}>
       <p className="line-clamp-2 text-[13.5px] leading-[1.3] font-semibold">{card.name}</p>
       <p className="mt-0.5 mb-2.5 truncate text-[12.5px] text-muted">{card.organization_name}</p>
       <p className="num text-[15px] font-semibold">{money(card.value)}</p>
       <p className="text-[12px] text-muted">
-        {label} <span className={`num whitespace-nowrap ${card.late ? 'text-raspberry-dark' : ''}`}>{date(card.close_date)}</span>
+        {label}{' '}
+        <span className={`num whitespace-nowrap ${card.late ? 'text-raspberry-dark' : ''}`}>
+          {date(card.close_date)}
+        </span>
       </p>
       {card.late && (
         <div className="mt-2 flex">
@@ -42,6 +43,8 @@ type Props = {
 
 /**
  * A card you can drag, or pick up with Space. Clicking it or pressing Enter opens the deal.
+ * It's a button you can Tab to, as dnd-kit's attributes also say, but not a <button> element,
+ * which can't hold the card's paragraphs.
  * The list item is what moves: it skips drawing while off screen (content-visibility), which
  * clips anything drawn outside it, so a transform on anything inside it would hide the card.
  * Its padding leaves room for the focus ring. Memoised, so a change to the board re-renders only
@@ -68,6 +71,8 @@ export const DealCard = memo(function DealCard({ card, moving, onOpen }: Props) 
         data-deal-id={card.id}
         {...attributes}
         {...listeners}
+        role="button"
+        tabIndex={0}
         onKeyDown={(event) => {
           if (event.key === 'Enter' && !isDragging) {
             event.preventDefault()

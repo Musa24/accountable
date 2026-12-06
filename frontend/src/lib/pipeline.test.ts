@@ -113,7 +113,11 @@ describe('applyMove', () => {
 
   it('moving into Lost sets probability to 0', () => {
     const after = applyMove(START, { dealId: 3, stage: 'lost', beforeDealId: null }, META)
-    expect(column(after, 'lost').cards[0]).toMatchObject({ probability: 0, expected_revenue: null, close_date: META.today })
+    expect(column(after, 'lost').cards[0]).toMatchObject({
+      probability: 0,
+      expected_revenue: null,
+      close_date: META.today,
+    })
   })
 
   it('moving back from Won to an open stage keeps the close date and works out Late again', () => {
@@ -132,9 +136,9 @@ describe('applyMove', () => {
     expect(column(after, 'proposal').cards.map((c) => c.id)).toEqual([3, 1, 2])
     expect(column(after, 'proposal').cards[0]).toBe(column(START, 'proposal').cards[2])
     expect(after.totals).toEqual(START.totals)
-    const { cards: _a, ...before } = column(START, 'proposal')
-    const { cards: _b, ...now } = column(after, 'proposal')
-    expect(now).toEqual(before)
+    // Apart from its cards' order, the column is as it was.
+    const proposal = column(after, 'proposal')
+    expect(proposal).toEqual({ ...column(START, 'proposal'), cards: proposal.cards })
   })
 
   it('leaves the board it was given alone, so rolling back restores it exactly', () => {

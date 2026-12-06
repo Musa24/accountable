@@ -25,8 +25,11 @@ def large(tmp_path_factory):
     reset(engine, large=True)
     with engine.connect() as conn:
         busiest = conn.execute(
-            select(deals.c.contact_id).where(deals.c.contact_id.is_not(None))
-            .group_by(deals.c.contact_id).order_by(func.count().desc()).limit(1)
+            select(deals.c.contact_id)
+            .where(deals.c.contact_id.is_not(None))
+            .group_by(deals.c.contact_id)
+            .order_by(func.count().desc())
+            .limit(1)
         ).scalar_one()
     engine.dispose()
     with TestClient(create_app(path)) as client:

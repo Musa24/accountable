@@ -69,8 +69,19 @@ const COLUMNS: TableColumn<Contact>[] = [
   { id: 'status', header: 'Status', cell: (row) => <StatusBadge status={row.status} /> },
 ]
 
-function StatusFilter({ value, counts, change }: { value: string | undefined; counts?: StatusCounts; change: (next: TableChange) => void }) {
-  const choices = [{ key: '', label: 'All', n: counts?.all }, ...STATUSES.map((key) => ({ key, label: STATUS_LABELS[key], n: counts?.[key] }))]
+function StatusFilter({
+  value,
+  counts,
+  change,
+}: {
+  value: string | undefined
+  counts?: StatusCounts
+  change: (next: TableChange) => void
+}) {
+  const choices = [
+    { key: '', label: 'All', n: counts?.all },
+    ...STATUSES.map((key) => ({ key, label: STATUS_LABELS[key], n: counts?.[key] })),
+  ]
   return (
     <div role="group" aria-label="Status" className="flex gap-1 rounded-full bg-well p-1">
       {choices.map((choice) => {
@@ -86,7 +97,9 @@ function StatusFilter({ value, counts, change }: { value: string | undefined; co
             }`}
           >
             {choice.label}{' '}
-            <span className={`num text-[12px] ${current ? 'text-white' : 'text-muted'}`}>{choice.n === undefined ? '' : number(choice.n)}</span>
+            <span className={`num text-[12px] ${current ? 'text-white' : 'text-muted'}`}>
+              {choice.n === undefined ? '' : number(choice.n)}
+            </span>
           </button>
         )
       })}
@@ -114,9 +127,13 @@ export function ContactsTable({ prefix, organizationId, onAdd }: Props) {
   const columns = useMemo(() => (main ? COLUMNS : COLUMNS.filter((column) => column.id !== 'organization')), [main])
 
   const status = state.filters.status as keyof typeof STATUS_LABELS | undefined
-  let empty: { message: string; action?: ReactNode } = { message: 'No contacts yet', action: <Button onClick={onAdd}>Add contact</Button> }
+  let empty: { message: string; action?: ReactNode } = {
+    message: 'No contacts yet',
+    action: <Button onClick={onAdd}>Add contact</Button>,
+  }
   if (status) empty = { message: `No contacts with the status ${STATUS_LABELS[status]}` }
-  else if (!main) empty = { message: 'No contacts at this organization yet', action: <Button onClick={onAdd}>Add contact</Button> }
+  else if (!main)
+    empty = { message: 'No contacts at this organization yet', action: <Button onClick={onAdd}>Add contact</Button> }
 
   return (
     <>

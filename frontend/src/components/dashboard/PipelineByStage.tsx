@@ -48,8 +48,8 @@ export function PipelineByStage({ stages, open, className = '' }: Props) {
               <p className="font-semibold">{STAGE_LABELS[stage.stage]}</p>
               <p className="num font-semibold">{money(stage.value)}</p>
               <p className="text-[12.5px] text-muted">
-                <Count n={stage.count} one="deal" />,{' '}
-                <span className="num">{money(stage.expected_revenue)}</span> expected
+                <Count n={stage.count} one="deal" />, <span className="num">{money(stage.expected_revenue)}</span>{' '}
+                expected
               </p>
             </div>
           </li>

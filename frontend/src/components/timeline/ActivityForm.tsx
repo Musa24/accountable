@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { FileText, Mail, Phone } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { type FieldErrors, type UseFormRegister, useForm } from 'react-hook-form'
+import { type FieldErrors, type UseFormRegister, useForm, useWatch } from 'react-hook-form'
 import type { z } from 'zod'
 import { useSaveActivity } from '../../api/hooks.ts'
 import type { Activity } from '../../api/types.ts'
@@ -107,7 +107,10 @@ export function ActivityForm({ on }: { on: { contact_id: number } | { deal_id: n
     setValue,
     getFieldState,
     formState: { errors },
-  } = useForm<ActivityValues, unknown, ActivityOutput>({ resolver: zodResolver(activitySchema), defaultValues: blank() })
+  } = useForm<ActivityValues, unknown, ActivityOutput>({
+    resolver: zodResolver(activitySchema),
+    defaultValues: blank(),
+  })
 
   // "When" is now by default (spec 2.4), and the page may have been open a while: until the
   // salesperson changes it, it keeps up with the clock, and saving uses the moment of saving.
@@ -156,9 +159,9 @@ export function EditActivity({ entry, onClose }: { entry: Activity & { type: Log
   const label = ACTIVITY_LABELS[entry.type]
   const {
     register,
+    control,
     handleSubmit,
     setError,
-    watch,
     formState: { errors, isDirty },
   } = useForm<ActivityValues, unknown, ActivityOutput>({
     resolver: zodResolver(activitySchema),
@@ -170,6 +173,7 @@ export function EditActivity({ entry, onClose }: { entry: Activity & { type: Log
       done: entry.done,
     },
   })
+  const followUp = useWatch({ control, name: 'follow_up_date' })
 
   const submit = handleSubmit(async (input) => {
     setProblem(null)
@@ -193,12 +197,7 @@ export function EditActivity({ entry, onClose }: { entry: Activity & { type: Log
       onSubmit={submit}
       error={problem}
     >
-      <ActivityFields
-        idPrefix="activity-edit"
-        register={register}
-        errors={errors}
-        done={{ followUp: watch('follow_up_date') }}
-      />
+      <ActivityFields idPrefix="activity-edit" register={register} errors={errors} done={{ followUp }} />
     </FormDialog>
   )
 }

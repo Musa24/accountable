@@ -11,7 +11,12 @@ function Loading({ onClose, onLoaded }: { onClose: () => void; onLoaded: () => v
     return () => clearTimeout(timer)
   }, [onLoaded])
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()} title="Edit organization" description="Loading this organization.">
+    <Dialog
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title="Edit organization"
+      description="Loading this organization."
+    >
       <p>Loading</p>
     </Dialog>
   )
@@ -19,7 +24,12 @@ function Loading({ onClose, onLoaded }: { onClose: () => void; onLoaded: () => v
 
 function Fields({ onClose }: { onClose: () => void }) {
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()} title="Edit organization" description="Change its details.">
+    <Dialog
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title="Edit organization"
+      description="Change its details."
+    >
       <label>
         Name <input defaultValue="Northwind Logistics" />
       </label>

@@ -18,7 +18,9 @@ export function Funnel({ funnel, className = '' }: { funnel: Dashboard['funnel']
           <h2 id="funnel-title" className="text-[20px] font-semibold tracking-[-0.01em]">
             Sales funnel
           </h2>
-          <p className="text-[13px] text-muted">Deals added in the last 12 months, by the furthest stage they reached</p>
+          <p className="text-[13px] text-muted">
+            Deals added in the last 12 months, by the furthest stage they reached
+          </p>
         </div>
         <p className="shrink-0 text-right text-[13px] text-muted">
           <span className="num block text-[28px] leading-[1.1] font-semibold tracking-[-0.03em] text-ink">
@@ -31,7 +33,10 @@ export function Funnel({ funnel, className = '' }: { funnel: Dashboard['funnel']
         {funnel.rows.map((row, i) => {
           const previous = i > 0 ? STAGE_LABELS[funnel.rows[i - 1].stage] : null
           return (
-            <li key={row.stage} className="grid grid-cols-[120px_minmax(0,1fr)_170px] items-center gap-[18px] max-[1180px]:grid-cols-[100px_minmax(0,1fr)_150px]">
+            <li
+              key={row.stage}
+              className="grid grid-cols-[120px_minmax(0,1fr)_170px] items-center gap-[18px] max-[1180px]:grid-cols-[100px_minmax(0,1fr)_150px]"
+            >
               <p className="text-[15px] leading-[1.2] font-semibold">
                 {STAGE_LABELS[row.stage]}
                 <span className="block text-[12.5px] font-medium text-muted">

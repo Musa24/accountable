@@ -1,14 +1,15 @@
 """What the API accepts: the field rules in spec 2.
 
 Create models need their required fields. Patch models take any subset; a field
-that can't be empty refuses null, and a field left out is left alone.
+that can't be empty refuses null, and a field left out is left alone. Such a field is
+MISSING when left out, so it can't be mistaken for null, and model_dump() skips it.
 """
 
 import re
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
+from pydantic import MISSING, BaseModel, BeforeValidator, ConfigDict, Field
 
 from backend.tables import SQLITE_MAX_INT
 
@@ -96,7 +97,7 @@ class OrganizationCreate(_In):
 
 
 class OrganizationPatch(_In):
-    name: Name = None  # type: ignore[assignment]
+    name: Name | MISSING = MISSING
     website: Website = None
     industry: OptionalText = None
     notes: OptionalText = None
@@ -115,12 +116,12 @@ class ContactCreate(_In):
 
 
 class ContactPatch(_In):
-    name: Name = None  # type: ignore[assignment]
+    name: Name | MISSING = MISSING
     email: Email = None
     phone: OptionalText = None
     job_title: OptionalText = None
     organization_id: Id | None = None
-    status: Status = None  # type: ignore[assignment]
+    status: Status | MISSING = MISSING
 
 
 # Deals
@@ -137,13 +138,13 @@ class DealCreate(_In):
 
 
 class DealPatch(_In):
-    name: Name = None  # type: ignore[assignment]
-    organization_id: Id = None  # type: ignore[assignment]
+    name: Name | MISSING = MISSING
+    organization_id: Id | MISSING = MISSING
     contact_id: Id | None = None
-    stage: StageKey = None  # type: ignore[assignment]
-    value: Money = None  # type: ignore[assignment]
-    probability: Percent = None  # type: ignore[assignment]
-    close_date: date = None  # type: ignore[assignment]
+    stage: StageKey | MISSING = MISSING
+    value: Money | MISSING = MISSING
+    probability: Percent | MISSING = MISSING
+    close_date: date | MISSING = MISSING
 
 
 class DealMove(_In):
@@ -165,10 +166,10 @@ class ActivityCreate(_In):
 
 
 class ActivityPatch(_In):
-    type: ActivityType = None  # type: ignore[assignment]
+    type: ActivityType | MISSING = MISSING
     contact_id: Id | None = None
     deal_id: Id | None = None
-    description: Description = None  # type: ignore[assignment]
-    occurred_at: When = None  # type: ignore[assignment]
+    description: Description | MISSING = MISSING
+    occurred_at: When | MISSING = MISSING
     follow_up_date: date | None = None
-    done: bool = None  # type: ignore[assignment]
+    done: bool | MISSING = MISSING

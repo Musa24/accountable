@@ -63,7 +63,11 @@ def list_contacts(
 
 def get_contact(conn: Connection, contact_id: int) -> dict:
     deal_count = select(func.count()).where(deals.c.contact_id == c.c.id).correlate(c).scalar_subquery()
-    row = conn.execute(_select().add_columns(deal_count.label("deal_count")).where(c.c.id == contact_id)).mappings().first()
+    row = (
+        conn.execute(_select().add_columns(deal_count.label("deal_count")).where(c.c.id == contact_id))
+        .mappings()
+        .first()
+    )
     if row is None:
         raise NotFound("Contact")
     return dict(row)
@@ -76,7 +80,7 @@ def _check_organization(conn: Connection, organization_id: int | None) -> None:
 
 def create_contact(conn: Connection, data: dict) -> dict:
     _check_organization(conn, data.get("organization_id"))
-    new_id = conn.execute(insert(c).values(**data)).inserted_primary_key[0]
+    new_id = conn.execute(insert(c).values(**data).returning(c.c.id)).scalar_one()
     return get_contact(conn, new_id)
 
 
@@ -90,17 +94,19 @@ def update_contact(conn: Connection, contact_id: int, fields: dict) -> dict:
         # A main contact must be at the deal's organization (spec 3.7), so they stop
         # being the main contact on deals with their old organization.
         if current.organization_id is not None:
-            affected = conn.execute(
-                select(deals.c.id, deals.c.name)
-                .where(deals.c.contact_id == contact_id, deals.c.organization_id == current.organization_id)
-                .order_by(deals.c.name, deals.c.id)
-            ).mappings().all()
+            affected = (
+                conn.execute(
+                    select(deals.c.id, deals.c.name)
+                    .where(deals.c.contact_id == contact_id, deals.c.organization_id == current.organization_id)
+                    .order_by(deals.c.name, deals.c.id)
+                )
+                .mappings()
+                .all()
+            )
             cleared = [dict(row) for row in affected]
             if cleared:
                 conn.execute(
-                    update(deals)
-                    .where(deals.c.id.in_([row["id"] for row in cleared]))
-                    .values(contact_id=None)
+                    update(deals).where(deals.c.id.in_([row["id"] for row in cleared])).values(contact_id=None)
                 )
     if fields:
         conn.execute(update(c).where(c.c.id == contact_id).values(**fields))

@@ -9,9 +9,7 @@ from backend.tables import contacts, deals, organizations
 
 o = organizations
 
-contact_count = (
-    select(func.count()).where(contacts.c.organization_id == o.c.id).correlate(o).scalar_subquery()
-)
+contact_count = select(func.count()).where(contacts.c.organization_id == o.c.id).correlate(o).scalar_subquery()
 open_deal_count = (
     select(func.count())
     .where(deals.c.organization_id == o.c.id, deals.c.stage.in_(stages.OPEN))
@@ -59,11 +57,15 @@ def list_organizations(conn: Connection, params: ListParams) -> dict:
 
 
 def get_organization(conn: Connection, organization_id: int) -> dict:
-    row = conn.execute(
-        select(o, contact_count.label("contact_count"), open_deal_count.label("open_deal_count")).where(
-            o.c.id == organization_id
+    row = (
+        conn.execute(
+            select(o, contact_count.label("contact_count"), open_deal_count.label("open_deal_count")).where(
+                o.c.id == organization_id
+            )
         )
-    ).mappings().first()
+        .mappings()
+        .first()
+    )
     if row is None:
         raise NotFound("Organization")
     totals = conn.execute(
@@ -87,15 +89,8 @@ def exists(conn: Connection, organization_id: int) -> bool:
     return conn.scalar(select(o.c.id).where(o.c.id == organization_id)) is not None
 
 
-def name_of(conn: Connection, organization_id: int) -> str:
-    name = conn.scalar(select(o.c.name).where(o.c.id == organization_id))
-    if name is None:
-        raise NotFound("Organization")
-    return name
-
-
 def create_organization(conn: Connection, data: dict) -> dict:
-    new_id = conn.execute(insert(o).values(**data)).inserted_primary_key[0]
+    new_id = conn.execute(insert(o).values(**data).returning(o.c.id)).scalar_one()
     return get_organization(conn, new_id)
 
 

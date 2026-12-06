@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { isNotFound } from '../api/client.ts'
 import { useOrganization } from '../api/hooks.ts'
+import type { Organization } from '../api/types.ts'
 import { ContactForm } from '../components/forms/ContactForm.tsx'
 import { DealForm } from '../components/forms/DealForm.tsx'
 import { OrganizationForm } from '../components/forms/OrganizationForm.tsx'
@@ -16,6 +17,25 @@ import { Panel } from '../components/ui/Panel.tsx'
 import { count, money } from '../lib/format.ts'
 import { NotFoundPage } from './NotFoundPage.tsx'
 import { EditDelete, usePageDialog, useRecordId } from './recordPage.tsx'
+
+/** The organization's fields, in the Details panel. */
+function OrganizationDetails({ org }: { org: Organization }) {
+  return (
+    <DetailList
+      items={[
+        {
+          label: 'Website',
+          value: org.website ? <WebsiteLink url={org.website} /> : <Empty />,
+        },
+        { label: 'Industry', value: org.industry ?? <Empty /> },
+        {
+          label: 'Notes',
+          value: org.notes ? <span className="whitespace-pre-line">{org.notes}</span> : <Empty />,
+        },
+      ]}
+    />
+  )
+}
 
 export function OrganizationPage() {
   const id = useRecordId()
@@ -37,20 +57,7 @@ export function OrganizationPage() {
       />
       <div className="mb-6 grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-6 max-[1180px]:grid-cols-1">
         <Panel title="Details" titleId="organization-details">
-          <DetailList
-            items={[
-              {
-                label: 'Website',
-                value: org.website ? (
-                  <WebsiteLink url={org.website} />
-                ) : (
-                  <Empty />
-                ),
-              },
-              { label: 'Industry', value: org.industry ?? <Empty /> },
-              { label: 'Notes', value: org.notes ? <span className="whitespace-pre-line">{org.notes}</span> : <Empty /> },
-            ]}
-          />
+          <OrganizationDetails org={org} />
         </Panel>
         <div className="grid content-start gap-4 sm:grid-cols-3">
           <FigureTile
@@ -58,7 +65,11 @@ export function OrganizationPage() {
             value={money(org.open_pipeline)}
             detail={count(org.open_deal_count, 'open deal')}
           />
-          <FigureTile label="Expected revenue (USD)" value={money(org.expected_revenue)} detail="Value times probability" />
+          <FigureTile
+            label="Expected revenue (USD)"
+            value={money(org.expected_revenue)}
+            detail="Value times probability"
+          />
           <FigureTile label="Won to date (USD)" value={money(org.won_to_date)} detail="Every deal won" />
         </div>
       </div>

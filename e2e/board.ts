@@ -3,8 +3,21 @@
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 import { expect } from '@playwright/test'
 
-export type BoardCard = { id: number; name: string; stage: string; probability: number; close_date: string; late: boolean }
-export type BoardColumn = { stage: string; count: number; value: number; expected_revenue: number | null; cards: BoardCard[] }
+export type BoardCard = {
+  id: number
+  name: string
+  stage: string
+  probability: number
+  close_date: string
+  late: boolean
+}
+export type BoardColumn = {
+  stage: string
+  count: number
+  value: number
+  expected_revenue: number | null
+  cards: BoardCard[]
+}
 export type BoardData = {
   columns: BoardColumn[]
   totals: { count: number; value: number; expected_revenue: number }
@@ -38,9 +51,7 @@ export function card(page: Page, name: string): Locator {
 
 /** The deal names in a column, top to bottom. */
 export async function namesIn(page: Page, label: string): Promise<string[]> {
-  return cardList(page, label)
-    .locator('[aria-roledescription="movable deal"] p:first-child')
-    .allTextContents()
+  return cardList(page, label).locator('[aria-roledescription="movable deal"] p:first-child').allTextContents()
 }
 
 /** A column's heading block: its count, value and expected revenue. */
@@ -64,7 +75,11 @@ export async function drag(page: Page, from: Locator, to: Locator, where: 'above
   await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2 + 12, { steps: 4 })
   const box = (await to.boundingBox())!
   const y =
-    where === 'above' ? box.y + box.height * 0.2 : where === 'below' ? box.y + box.height * 0.85 : box.y + box.height - 10
+    where === 'above'
+      ? box.y + box.height * 0.2
+      : where === 'below'
+        ? box.y + box.height * 0.85
+        : box.y + box.height - 10
   await page.mouse.move(box.x + box.width / 2, y, { steps: 16 })
   // Once more, after the board has made room for the card.
   await page.mouse.move(box.x + box.width / 2 + 1, y, { steps: 4 })

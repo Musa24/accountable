@@ -5,11 +5,16 @@ import { columnTexts, rows, search, sortBy, table, toast } from './tables'
 
 /** The number on a status filter button, such as 18 for "Lead 18". */
 async function statusCount(page: Page, label: string): Promise<number> {
-  const text = await page.getByRole('group', { name: 'Status' }).getByRole('button', { name: new RegExp(`^${label} `) }).innerText()
+  const text = await page
+    .getByRole('group', { name: 'Status' })
+    .getByRole('button', { name: new RegExp(`^${label} `) })
+    .innerText()
   return Number(text.replace(/\D/g, ''))
 }
 
-test('add a lead; filter by status with counts; search, sort and page; edit the status to Customer', async ({ page }) => {
+test('add a lead; filter by status with counts; search, sort and page; edit the status to Customer', async ({
+  page,
+}) => {
   await page.goto('/contacts')
   await expect(rows(page, 'Contacts').first()).toBeVisible()
   const leadsBefore = await statusCount(page, 'Lead')
@@ -127,5 +132,7 @@ test('deleting a contact counts their activities and the deals that stay, which 
 
   await page.goto(`/organizations/${org.id}`)
   await expect.poll(async () => columnTexts(page, 'Deals', 'Main contact')).toEqual(['–', '–'])
-  await expect(page.getByRole('region', { name: 'Contacts' }).getByText('No contacts at this organization yet')).toBeVisible()
+  await expect(
+    page.getByRole('region', { name: 'Contacts' }).getByText('No contacts at this organization yet'),
+  ).toBeVisible()
 })

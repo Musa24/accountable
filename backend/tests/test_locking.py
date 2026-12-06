@@ -2,7 +2,7 @@
 
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 
 from sqlalchemy import Engine, update
@@ -14,7 +14,7 @@ HOLD = 0.3  # How long the other writer keeps the database locked, in seconds.
 
 
 @contextmanager
-def another_writer(engine: Engine, organization_id: int) -> Iterator[None]:
+def another_writer(engine: Engine, organization_id: int) -> Generator[None]:
     """Another connection changes a row and keeps its transaction open for HOLD seconds."""
     holding = threading.Event()
 

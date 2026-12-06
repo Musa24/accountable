@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { isNotFound } from '../api/client.ts'
 import { useContact } from '../api/hooks.ts'
+import type { ContactDetail } from '../api/types.ts'
 import { ContactForm } from '../components/forms/ContactForm.tsx'
 import { DealForm } from '../components/forms/DealForm.tsx'
 import { PageHeader } from '../components/layout/PageHeader.tsx'
@@ -11,9 +12,59 @@ import { DetailList, Empty, RecordSkeleton } from '../components/records/Details
 import { StatusBadge } from '../components/ui/Badge.tsx'
 import { Button } from '../components/ui/Button.tsx'
 import { Panel } from '../components/ui/Panel.tsx'
+import type { Option } from '../components/ui/Picker.tsx'
 import { Timeline } from '../components/timeline/Timeline.tsx'
 import { NotFoundPage } from './NotFoundPage.tsx'
 import { EditDelete, usePageDialog, useRecordId } from './recordPage.tsx'
+
+/** Their organization, which a new deal of theirs starts with, or null when they have none. */
+function organizationOf(contact: ContactDetail): Option | null {
+  return contact.organization_id !== null
+    ? { id: contact.organization_id, label: contact.organization_name ?? '' }
+    : null
+}
+
+/** The contact's fields, in the Details panel. */
+function ContactDetails({ contact, organization }: { contact: ContactDetail; organization: Option | null }) {
+  return (
+    <DetailList
+      items={[
+        { label: 'Status', value: <StatusBadge status={contact.status} /> },
+        { label: 'Job title', value: contact.job_title ?? <Empty /> },
+        {
+          label: 'Organization',
+          value: organization ? (
+            <Link to={`/organizations/${organization.id}`} className="link">
+              {organization.label}
+            </Link>
+          ) : (
+            <Empty>No organization</Empty>
+          ),
+        },
+        {
+          label: 'Email',
+          value: contact.email ? (
+            <a href={`mailto:${contact.email}`} className="link">
+              {contact.email}
+            </a>
+          ) : (
+            <Empty />
+          ),
+        },
+        {
+          label: 'Phone',
+          value: contact.phone ? (
+            <a href={`tel:${contact.phone}`} className="link num">
+              {contact.phone}
+            </a>
+          ) : (
+            <Empty />
+          ),
+        },
+      ]}
+    />
+  )
+}
 
 export function ContactPage() {
   const id = useRecordId()
@@ -24,8 +75,7 @@ export function ContactPage() {
   if (id === null || isNotFound(result.error)) return <NotFoundPage what="Contact" />
   if (!result.data) return <RecordSkeleton />
   const contact = result.data
-  const organization =
-    contact.organization_id !== null ? { id: contact.organization_id, label: contact.organization_name ?? '' } : null
+  const organization = organizationOf(contact)
 
   return (
     <>
@@ -41,42 +91,7 @@ export function ContactPage() {
       />
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] items-start gap-6 max-[1320px]:grid-cols-1">
         <Panel title="Details" titleId="contact-details">
-          <DetailList
-            items={[
-              { label: 'Status', value: <StatusBadge status={contact.status} /> },
-              { label: 'Job title', value: contact.job_title ?? <Empty /> },
-              {
-                label: 'Organization',
-                value: organization ? (
-                  <Link to={`/organizations/${organization.id}`} className="link">
-                    {organization.label}
-                  </Link>
-                ) : (
-                  <Empty>No organization</Empty>
-                ),
-              },
-              {
-                label: 'Email',
-                value: contact.email ? (
-                  <a href={`mailto:${contact.email}`} className="link">
-                    {contact.email}
-                  </a>
-                ) : (
-                  <Empty />
-                ),
-              },
-              {
-                label: 'Phone',
-                value: contact.phone ? (
-                  <a href={`tel:${contact.phone}`} className="link num">
-                    {contact.phone}
-                  </a>
-                ) : (
-                  <Empty />
-                ),
-              },
-            ]}
-          />
+          <ContactDetails contact={contact} organization={organization} />
         </Panel>
         <div className="grid min-w-0 gap-6">
           <Panel
@@ -90,7 +105,11 @@ export function ContactPage() {
               )
             }
           >
-            <DealsTable prefix="deals" contactId={contact.id} onAdd={organization ? () => open('add-deal') : undefined} />
+            <DealsTable
+              prefix="deals"
+              contactId={contact.id}
+              onAdd={organization ? () => open('add-deal') : undefined}
+            />
           </Panel>
           <Panel title="Timeline" titleId="contact-timeline">
             <Timeline kind="contact" id={contact.id} />

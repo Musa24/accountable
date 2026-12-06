@@ -6,7 +6,7 @@ import type { Organization, OrganizationInput } from '../../api/types.ts'
 import { type OrganizationValues, organizationSchema } from '../../lib/schemas.ts'
 import { Field } from '../ui/Field.tsx'
 import { useToast } from '../ui/Toast.tsx'
-import { FormDialog, showServerErrors } from './FormDialog.tsx'
+import { FormDialog, errorMessages, showServerErrors } from './FormDialog.tsx'
 
 type Props = {
   /** Edit this organization; without it, the form adds one. */
@@ -34,6 +34,16 @@ export function OrganizationForm({ id, onClose, onSaved }: Props) {
   return <OrganizationFields initial={initial} onClose={onClose} onSaved={onSaved} />
 }
 
+/** What the form starts with: the organization as it is, or a blank one. */
+function startingValues(initial?: Organization): OrganizationValues {
+  return {
+    name: initial?.name ?? '',
+    website: initial?.website ?? '',
+    industry: initial?.industry ?? '',
+    notes: initial?.notes ?? '',
+  }
+}
+
 function OrganizationFields({ initial, onClose, onSaved }: Omit<Props, 'id'> & { initial?: Organization }) {
   const toast = useToast()
   const save = useSaveOrganization()
@@ -46,13 +56,9 @@ function OrganizationFields({ initial, onClose, onSaved }: Omit<Props, 'id'> & {
     formState: { errors, isDirty },
   } = useForm<OrganizationValues, unknown, OrganizationInput>({
     resolver: zodResolver(organizationSchema),
-    defaultValues: {
-      name: initial?.name ?? '',
-      website: initial?.website ?? '',
-      industry: initial?.industry ?? '',
-      notes: initial?.notes ?? '',
-    },
+    defaultValues: startingValues(initial),
   })
+  const messages = errorMessages(errors)
 
   const submit = handleSubmit(async (input) => {
     setProblem(null)
@@ -77,14 +83,20 @@ function OrganizationFields({ initial, onClose, onSaved }: Omit<Props, 'id'> & {
       onSubmit={submit}
       error={problem}
     >
-      <Field id="organization-name" label="Name" error={errors.name?.message}>
+      <Field id="organization-name" label="Name" error={messages.name}>
         <input className="input" autoComplete="off" {...register('name')} />
       </Field>
       <div className="grid grid-cols-2 gap-4">
-        <Field id="organization-website" label="Website" optional error={errors.website?.message}>
-          <input className="input" inputMode="url" autoComplete="off" placeholder="northwind.example" {...register('website')} />
+        <Field id="organization-website" label="Website" optional error={messages.website}>
+          <input
+            className="input"
+            inputMode="url"
+            autoComplete="off"
+            placeholder="northwind.example"
+            {...register('website')}
+          />
         </Field>
-        <Field id="organization-industry" label="Industry" optional error={errors.industry?.message}>
+        <Field id="organization-industry" label="Industry" optional error={messages.industry}>
           <input className="input" list="industry-suggestions" autoComplete="off" {...register('industry')} />
         </Field>
       </div>
@@ -93,7 +105,7 @@ function OrganizationFields({ initial, onClose, onSaved }: Omit<Props, 'id'> & {
           <option key={industry} value={industry} />
         ))}
       </datalist>
-      <Field id="organization-notes" label="Notes" optional error={errors.notes?.message}>
+      <Field id="organization-notes" label="Notes" optional error={messages.notes}>
         <textarea className="input min-h-24 resize-y" rows={4} {...register('notes')} />
       </Field>
     </FormDialog>

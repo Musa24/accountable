@@ -13,9 +13,14 @@ def test_an_activity_needs_exactly_one_of_contact_and_deal(client, make):
     assert make.activity(deal_id=deal["id"])["deal_name"] == deal["name"]
 
 
-def test_an_activity_on_a_missing_record_is_refused(client):
-    body = {"type": "note", "description": "x", "occurred_at": NOON.isoformat(), "deal_id": 999}
-    assert client.post("/api/activities", json=body).status_code == 422
+@pytest.mark.parametrize(
+    ("field", "message"), [("contact_id", "That contact doesn't exist"), ("deal_id", "That deal doesn't exist")]
+)
+def test_an_activity_on_a_missing_record_is_refused(client, field, message):
+    body = {"type": "note", "description": "x", "occurred_at": NOON.isoformat(), field: 999}
+    response = client.post("/api/activities", json=body)
+    assert response.status_code == 422
+    assert response.json() == {"errors": {field: message}}
 
 
 def stage_entry(client, make):
@@ -52,14 +57,23 @@ def test_an_activity_cant_move_to_another_record(client, make):
     deal = make.deal()
     activity = make.activity(contact_id=first["id"])
     assert client.patch(f"/api/activities/{activity['id']}", json={"contact_id": second["id"]}).status_code == 409
-    assert client.patch(f"/api/activities/{activity['id']}", json={"contact_id": None, "deal_id": deal["id"]}).status_code == 409
+    assert (
+        client.patch(f"/api/activities/{activity['id']}", json={"contact_id": None, "deal_id": deal["id"]}).status_code
+        == 409
+    )
     same = client.patch(f"/api/activities/{activity['id']}", json={"contact_id": first["id"], "description": "Same"})
     assert same.status_code == 200
 
 
 def test_done_needs_a_follow_up_date(client, make):
     contact = make.contact()
-    body = {"type": "call", "contact_id": contact["id"], "description": "x", "occurred_at": NOON.isoformat(), "done": True}
+    body = {
+        "type": "call",
+        "contact_id": contact["id"],
+        "description": "x",
+        "occurred_at": NOON.isoformat(),
+        "done": True,
+    }
     assert client.post("/api/activities", json=body).status_code == 422
     activity = make.activity(contact_id=contact["id"])
     response = client.patch(f"/api/activities/{activity['id']}", json={"done": True})
@@ -82,7 +96,9 @@ def test_unticking_done(client, make):
     assert client.patch(f"/api/activities/{activity['id']}", json={"done": False}).json()["done"] is False
 
 
-@pytest.mark.parametrize(("field", "message"), [("description", "Enter a description"), ("occurred_at", "Enter when it happened")])
+@pytest.mark.parametrize(
+    ("field", "message"), [("description", "Enter a description"), ("occurred_at", "Enter when it happened")]
+)
 def test_description_and_when_are_required(client, make, field, message):
     contact = make.contact()
     body = {"type": "note", "contact_id": contact["id"], "description": "x", "occurred_at": NOON.isoformat()}
@@ -104,9 +120,18 @@ def test_times_come_back_in_utc_with_their_zone(make):
     assert activity["occurred_at"] in ("2026-12-05T14:30:00Z", "2026-12-05T14:30:00+00:00")
 
 
+def test_changing_when_it_happened_keeps_the_new_time_in_utc(client, make):
+    activity = make.activity(contact_id=make.contact()["id"])
+    response = client.patch(f"/api/activities/{activity['id']}", json={"occurred_at": "2026-12-04T09:30:00-05:00"})
+    assert response.status_code == 200
+    assert response.json()["occurred_at"] in ("2026-12-04T14:30:00Z", "2026-12-04T14:30:00+00:00")
+
+
 def test_editing_and_deleting_a_note(client, make):
     note = make.activity(contact_id=make.contact()["id"])
-    edited = client.patch(f"/api/activities/{note['id']}", json={"type": "email", "description": "Sent the deck"}).json()
+    edited = client.patch(
+        f"/api/activities/{note['id']}", json={"type": "email", "description": "Sent the deck"}
+    ).json()
     assert edited["type"] == "email" and edited["description"] == "Sent the deck"
     assert client.delete(f"/api/activities/{note['id']}").status_code == 204
     assert client.patch(f"/api/activities/{note['id']}", json={"description": "x"}).status_code == 404

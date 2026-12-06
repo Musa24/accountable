@@ -19,26 +19,163 @@ BATCH = 1_000
 OPEN_DEALS = 300
 STEP = 1024.0
 
-PREFIXES = ["North", "Blue", "Silver", "Granite", "Cedar", "Harbor", "Summit", "Maple", "River", "Iron", "Golden",
-            "Pine", "Clear", "Bright", "Coastal", "Prairie", "Redwood", "Lake", "Stone", "Copper"]
-NOUNS = ["field", "gate", "bridge", "stone", "wood", "point", "crest", "view", "brook", "ridge", "haven", "line",
-         "works", "path", "light"]
-SUFFIXES = ["Logistics", "Health", "Manufacturing", "Retail", "Credit Union", "Schools", "Analytics", "Biotech",
-            "Engineering", "Dental", "Insurance", "Academy", "Outfitters", "Software", "Foods", "Energy"]
-INDUSTRIES = ["Software", "Healthcare", "Manufacturing", "Retail", "Financial services", "Logistics", "Education",
-              "Energy", "Food and drink", "Construction"]
-FIRST = ["Ana", "Ben", "Cara", "Dev", "Ella", "Finn", "Gita", "Hugo", "Iris", "Jon", "Kira", "Liam", "Mina", "Nate",
-         "Omar", "Pia", "Quinn", "Rosa", "Sean", "Tara", "Uma", "Vik", "Wren", "Yara", "Zane"]
-LAST = ["Abbott", "Banks", "Chandra", "Dalton", "Eriksen", "Flores", "Gupta", "Hayes", "Ibarra", "Jensen", "Khan",
-        "Lowe", "Mendez", "Nolan", "Okafor", "Park", "Quist", "Rossi", "Silva", "Tanaka", "Ueda", "Vance", "Walsh",
-        "Xu", "Young", "Zimmer"]
-TITLES = ["Operations Manager", "IT Director", "CFO", "Head of Sales", "Procurement Lead", "Office Manager", "CTO",
-          "Project Manager", None]
-DEAL_NAMES = ["Annual subscription, {n} seats", "Implementation and data migration", "Renewal", "Training package",
-              "Pilot program", "Analytics add-on", "Support plan upgrade", "Reporting module",
-              "Integration services", "Enterprise subscription, {n} seats"]
-NOTES = ["Called about next steps", "Sent the proposal", "Shared pricing", "Demo with the team", "Checked in",
-         "Sent the contract", "Answered questions about integrations", "Agreed a timeline"]
+PREFIXES = [
+    "North",
+    "Blue",
+    "Silver",
+    "Granite",
+    "Cedar",
+    "Harbor",
+    "Summit",
+    "Maple",
+    "River",
+    "Iron",
+    "Golden",
+    "Pine",
+    "Clear",
+    "Bright",
+    "Coastal",
+    "Prairie",
+    "Redwood",
+    "Lake",
+    "Stone",
+    "Copper",
+]
+NOUNS = [
+    "field",
+    "gate",
+    "bridge",
+    "stone",
+    "wood",
+    "point",
+    "crest",
+    "view",
+    "brook",
+    "ridge",
+    "haven",
+    "line",
+    "works",
+    "path",
+    "light",
+]
+SUFFIXES = [
+    "Logistics",
+    "Health",
+    "Manufacturing",
+    "Retail",
+    "Credit Union",
+    "Schools",
+    "Analytics",
+    "Biotech",
+    "Engineering",
+    "Dental",
+    "Insurance",
+    "Academy",
+    "Outfitters",
+    "Software",
+    "Foods",
+    "Energy",
+]
+INDUSTRIES = [
+    "Software",
+    "Healthcare",
+    "Manufacturing",
+    "Retail",
+    "Financial services",
+    "Logistics",
+    "Education",
+    "Energy",
+    "Food and drink",
+    "Construction",
+]
+FIRST = [
+    "Ana",
+    "Ben",
+    "Cara",
+    "Dev",
+    "Ella",
+    "Finn",
+    "Gita",
+    "Hugo",
+    "Iris",
+    "Jon",
+    "Kira",
+    "Liam",
+    "Mina",
+    "Nate",
+    "Omar",
+    "Pia",
+    "Quinn",
+    "Rosa",
+    "Sean",
+    "Tara",
+    "Uma",
+    "Vik",
+    "Wren",
+    "Yara",
+    "Zane",
+]
+LAST = [
+    "Abbott",
+    "Banks",
+    "Chandra",
+    "Dalton",
+    "Eriksen",
+    "Flores",
+    "Gupta",
+    "Hayes",
+    "Ibarra",
+    "Jensen",
+    "Khan",
+    "Lowe",
+    "Mendez",
+    "Nolan",
+    "Okafor",
+    "Park",
+    "Quist",
+    "Rossi",
+    "Silva",
+    "Tanaka",
+    "Ueda",
+    "Vance",
+    "Walsh",
+    "Xu",
+    "Young",
+    "Zimmer",
+]
+TITLES = [
+    "Operations Manager",
+    "IT Director",
+    "CFO",
+    "Head of Sales",
+    "Procurement Lead",
+    "Office Manager",
+    "CTO",
+    "Project Manager",
+    None,
+]
+DEAL_NAMES = [
+    "Annual subscription, {n} seats",
+    "Implementation and data migration",
+    "Renewal",
+    "Training package",
+    "Pilot program",
+    "Analytics add-on",
+    "Support plan upgrade",
+    "Reporting module",
+    "Integration services",
+    "Enterprise subscription, {n} seats",
+]
+NOTES = [
+    "Called about next steps",
+    "Sent the proposal",
+    "Shared pricing",
+    "Demo with the team",
+    "Checked in",
+    "Sent the contract",
+    "Answered questions about integrations",
+    "Agreed a timeline",
+]
 
 
 def _moment(day: date, rng: random.Random) -> datetime:
@@ -151,9 +288,19 @@ def load_large(conn: Connection) -> None:
         if from_stage == to_stage:
             continue
         activity_rows.append(
-            {"type": "stage_change", "deal_id": deal_id, "contact_id": None, "description": "",
-             "occurred_at": when, "follow_up_date": None, "done": False,
-             "from_stage": from_stage, "to_stage": to_stage, "created_at": when, "updated_at": when}
+            {
+                "type": "stage_change",
+                "deal_id": deal_id,
+                "contact_id": None,
+                "description": "",
+                "occurred_at": when,
+                "follow_up_date": None,
+                "done": False,
+                "from_stage": from_stage,
+                "to_stage": to_stage,
+                "created_at": when,
+                "updated_at": when,
+            }
         )
     remaining = TARGET["activities"] - _count(conn, activities) - len(activity_rows)
     for n in range(max(remaining, 0)):
@@ -169,11 +316,18 @@ def load_large(conn: Connection) -> None:
             # Any that would be due by next week are done, so only the 30 above show as due.
             done = follow_up <= today + timedelta(days=7)
         activity_rows.append(
-            {"type": rng.choice(["note", "call", "email"]),
-             "deal_id": rng.choice(deal_ids) if on_deal else None,
-             "contact_id": None if on_deal else rng.choice(contact_ids),
-             "description": rng.choice(NOTES), "occurred_at": when,
-             "follow_up_date": follow_up, "done": done,
-             "from_stage": None, "to_stage": None, "created_at": when, "updated_at": when}
+            {
+                "type": rng.choice(["note", "call", "email"]),
+                "deal_id": rng.choice(deal_ids) if on_deal else None,
+                "contact_id": None if on_deal else rng.choice(contact_ids),
+                "description": rng.choice(NOTES),
+                "occurred_at": when,
+                "follow_up_date": follow_up,
+                "done": done,
+                "from_stage": None,
+                "to_stage": None,
+                "created_at": when,
+                "updated_at": when,
+            }
         )
     _insert(conn, activities, activity_rows)

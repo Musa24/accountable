@@ -10,9 +10,7 @@ type Fixtures = {
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]'])
 
 export const test = base.extend<Fixtures>({
-  allowConsole: async ({}, use) => {
-    await use([])
-  },
+  allowConsole: [[], { option: true }],
   guard: [
     async ({ page, allowConsole }, use) => {
       const problems: string[] = []

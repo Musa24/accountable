@@ -18,7 +18,9 @@ const NORTHWIND = { id: 1, label: 'Northwind Logistics' }
 
 describe('organization', () => {
   it('needs a name', () => {
-    expect(errors(organizationSchema, { name: '  ', website: '', industry: '', notes: '' })).toEqual({ name: 'Enter a name' })
+    expect(errors(organizationSchema, { name: '  ', website: '', industry: '', notes: '' })).toEqual({
+      name: 'Enter a name',
+    })
   })
 
   it('keeps names to 200 characters', () => {
@@ -112,7 +114,13 @@ describe('deal', () => {
 })
 
 describe('activity', () => {
-  const activity = { type: 'call', description: 'Talked pricing', occurred_at: '2026-12-05T14:30', follow_up_date: '', done: false }
+  const activity = {
+    type: 'call',
+    description: 'Talked pricing',
+    occurred_at: '2026-12-05T14:30',
+    follow_up_date: '',
+    done: false,
+  }
 
   it('needs a description and when it happened', () => {
     expect(errors(activitySchema, { ...activity, description: ' ', occurred_at: '' })).toEqual({

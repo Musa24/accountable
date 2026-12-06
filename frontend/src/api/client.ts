@@ -28,10 +28,16 @@ export function isNotFound(error: unknown): boolean {
 
 type Options = { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: unknown; signal?: AbortSignal }
 
-export async function api<T>(path: string, { method = 'GET', body, signal }: Options = {}): Promise<T> {
-  let response: Response
+/** What the API sends with an error (spec 7.4): `{ error }`, or `{ errors }` by field for a 422. */
+type ErrorBody = { error?: unknown; errors?: Record<string, string> } | null
+
+// The dev server's proxy answers 502 when the backend isn't running; FastAPI never does.
+const PROXY_FAILURES = new Set([502, 503, 504])
+
+/** Sends the request. Not reaching the server at all means it's down; a cancelled request stays cancelled. */
+async function send(path: string, { method = 'GET', body, signal }: Options): Promise<Response> {
   try {
-    response = await fetch(`/api${path}`, {
+    return await fetch(`/api${path}`, {
       method,
       signal,
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
@@ -41,24 +47,27 @@ export async function api<T>(path: string, { method = 'GET', body, signal }: Opt
     if (error instanceof DOMException && error.name === 'AbortError') throw error
     throw new ApiError('server-down', SERVER_DOWN)
   }
+}
 
-  if (response.status === 204) return undefined as T
-  // The dev server's proxy answers 502 when the backend isn't running; FastAPI never does.
-  if (response.status === 502 || response.status === 503 || response.status === 504) {
-    throw new ApiError('server-down', SERVER_DOWN, response.status)
+function errorFor(status: number, data: ErrorBody): ApiError {
+  const message = typeof data?.error === 'string' ? data.error : 'Something went wrong. Please try again.'
+  if (status === 422) {
+    const fields = data?.errors ?? {}
+    return new ApiError('fields', Object.values(fields)[0] ?? 'Check the highlighted fields', 422, fields)
   }
+  if (status === 404) return new ApiError('not-found', message, 404)
+  if (status === 409) return new ApiError('refused', message, 409)
+  return new ApiError('server', message, status)
+}
+
+export async function api<T>(path: string, options: Options = {}): Promise<T> {
+  const response = await send(path, options)
+  if (response.status === 204) return undefined as T
+  if (PROXY_FAILURES.has(response.status)) throw new ApiError('server-down', SERVER_DOWN, response.status)
 
   const data = await response.json().catch(() => null)
   if (response.ok) return data as T
-
-  const message = typeof data?.error === 'string' ? data.error : 'Something went wrong. Please try again.'
-  if (response.status === 422) {
-    const fields: Record<string, string> = data?.errors ?? {}
-    throw new ApiError('fields', Object.values(fields)[0] ?? 'Check the highlighted fields', 422, fields)
-  }
-  if (response.status === 404) throw new ApiError('not-found', message, 404)
-  if (response.status === 409) throw new ApiError('refused', message, 409)
-  throw new ApiError('server', message, response.status)
+  throw errorFor(response.status, data)
 }
 
 /** Builds a query string, leaving out empty values. */

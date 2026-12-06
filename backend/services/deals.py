@@ -148,9 +148,7 @@ def _slot(conn: Connection, stage: str, moving_id: int, before_id: int | None) -
         return above, None
     below = conn.execute(select(d.c.id, d.c.position).where(column, d.c.id == before_id)).first()
     if below is None:
-        raise FieldErrors(
-            {"before_deal_id": f"That deal isn't in the {stages.label(stage)} column"}
-        )
+        raise FieldErrors({"before_deal_id": f"That deal isn't in the {stages.label(stage)} column"})
     above = conn.execute(
         select(d.c.id, d.c.position)
         .where(
@@ -165,10 +163,8 @@ def _slot(conn: Connection, stage: str, moving_id: int, before_id: int | None) -
 
 def _position_between(above: Row | None, below: Row | None) -> float | None:
     """Midpoint between the neighbours, or None when the gap is too small."""
-    if above is None and below is None:
-        return STEP
     if above is None:
-        return below.position - STEP
+        return STEP if below is None else below.position - STEP
     if below is None:
         return above.position + STEP
     middle = (above.position + below.position) / 2
@@ -273,21 +269,23 @@ def create_deal(conn: Connection, data: dict) -> dict:
         furthest_before="new",
     )
     new_id = conn.execute(
-        insert(d).values(
+        insert(d)
+        .values(
             name=data["name"],
             organization_id=data["organization_id"],
             contact_id=data.get("contact_id"),
             value=data["value"],
             **values,
         )
-    ).inserted_primary_key[0]
+        .returning(d.c.id)
+    ).scalar_one()
     return get_deal(conn, new_id)
 
 
 def update_deal(conn: Connection, deal_id: int, fields: dict) -> dict:
     deal = _row(conn, deal_id)
     organization_id = fields.get("organization_id", deal.organization_id)
-    contact_id = fields["contact_id"] if "contact_id" in fields else deal.contact_id
+    contact_id = fields.get("contact_id", deal.contact_id)
     if "organization_id" in fields or "contact_id" in fields:
         _check_links(conn, organization_id, contact_id)
 
