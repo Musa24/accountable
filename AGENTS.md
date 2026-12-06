@@ -19,6 +19,8 @@ Each change has its own branch and a folder named after it, `docs/changes/<branc
 
 Read only the current change's folder, the one for the branch you're on (`git branch --show-current`). The other folders hold finished changes: don't read them. A change that alters what the product does updates `docs/spec.md` on its branch, so the spec still describes the whole product once it merges.
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
+
 ## Checks
 
 Run `npm run check` before you call a piece of work done. It runs every check one after another, even when an earlier one fails, and exits non-zero if any fails:

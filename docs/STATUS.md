@@ -156,6 +156,8 @@ The data lives in `data/accountable.db`. The tests use their own database (`data
 - **Harness, CI:** `.github/workflows/ci.yml` runs one job, `check`, on every push to any branch: it installs gitleaks (checked against a pinned SHA-256) and scans the files and history first, then installs Node 26 and the latest uv and runs `npm run check` with the runner's Google Chrome. If the checks fail, it uploads `playwright-report/`. No secrets. `playwright.config.ts` now also writes the HTML report when `CI` is set; local runs are unchanged. Details in `docs/changes/harness/plan.md`.
   - Checked locally: Prettier parses and passes the workflow; tsc and ESLint pass on the config; one e2e spec run with `CI=1` wrote `playwright-report/index.html`, and without `CI` wrote nothing. The workflow hasn't run on GitHub yet.
 
+- **Harness, improve step:** `docs/IMPROVE.md` lists the steps for improving the harness after each change. `AGENTS.md` says to follow it at Deploy, after the review fixes and before the merge.
+
 ## Next
 
 - **The first CI run:** push the branch to a GitHub repo you can push to and watch the `check` job. `speed.spec.ts` has time limits and hasn't run on GitHub's runner yet.
